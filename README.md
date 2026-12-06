@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | v1 | 6 Aralık 2026 | Açılış perdesi (Welcome), fare ile hareket eden katmanlı kapak, kafasını oynatan geyikler, ışık topları, oyunlar kartı, galeri ve 10 eser sayfası, Mikatia, Caravania, Hakkımda, orman sahneli alt bilgi |
 
-Her onaylanan sürüm bir etiketle (`v1`, `v2` …) işaretlenir.
+Her onaylanan sürüm aynı adlı bir dalda (`v1`, `v2` …) olduğu gibi saklanır; `main` her zaman en son sürümdür.
 
 ## Klasörler
 
