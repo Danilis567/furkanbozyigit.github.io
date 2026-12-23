@@ -14,13 +14,48 @@
 <body data-sayfa="eser" data-kok="../../">
 <script>
 (function () {
-  var g = null, a = null, geri = false;
+  // Sayfalar arası hafıza: açılış görüldü mü, geçiş, dil, ses.
+  // Site dosyadan (çift tıklayarak) açılınca Firefox her sayfayı ayrı site sayar ve tarayıcı hafızasını paylaştırmaz.
+  // O yüzden hafıza orada bir sonraki sayfaya adresin sonunda taşınır, varınca adres temizlenir.
+  var dosyadan = location.protocol === "file:", ISARET = "#ftb=", kutu = {};
+  var sakla = function (adres) {
+    try { history.replaceState({ ftb: kutu }, "", adres || location.href); } catch (e) {}
+  };
+  if (dosyadan) {
+    try {
+      if (location.hash.indexOf(ISARET) === 0) {
+        kutu = JSON.parse(decodeURIComponent(location.hash.slice(ISARET.length)));
+        sakla(location.href.split("#")[0]);
+      } else if (history.state && history.state.ftb) kutu = history.state.ftb;
+    } catch (e) {}
+  }
+  var depo = (window.__ftbDepo = {
+    // kalici: tarayıcı kapansa da hatırlansın (dil)
+    oku: function (ad, kalici) {
+      if (ad in kutu) return kutu[ad];
+      try { return (kalici ? localStorage : sessionStorage).getItem(ad); } catch (e) { return null; }
+    },
+    yaz: function (ad, deger, kalici) {
+      if (dosyadan) {
+        kutu[ad] = deger;
+        if (ad !== "ftb-gecis") sakla(); // geçiş yalnızca sonraki sayfaya gider, geri tuşunda yeniden oynamasın
+      }
+      try { (kalici ? localStorage : sessionStorage).setItem(ad, deger); } catch (e) {}
+    },
+    sil: function (ad) {
+      if (dosyadan) { delete kutu[ad]; sakla(); }
+      try { sessionStorage.removeItem(ad); } catch (e) {}
+    },
+    git: function (adres) {
+      location.href = dosyadan ? adres.split("#")[0] + ISARET + encodeURIComponent(JSON.stringify(kutu)) : adres;
+    },
+  });
+  var g = null, a = depo.oku("ftb-acilis-goruldu"), geri = false;
   try {
-    a = sessionStorage.getItem("ftb-acilis-goruldu");
-    g = JSON.parse(sessionStorage.getItem("ftb-gecis"));
-    sessionStorage.removeItem("ftb-gecis");
+    g = JSON.parse(depo.oku("ftb-gecis"));
     geri = performance.getEntriesByType("navigation")[0].type === "back_forward";
   } catch (e) {}
+  depo.sil("ftb-gecis");
   window.__ftbSiteIcinden = !!g || geri;
   window.__ftbUcanYap = function (u) {
     var d = document.createElement("div"), i = document.createElement("div");

@@ -167,6 +167,7 @@
   };
 
   const ANAHTAR = "ftb-dil";
+  const depo = window.__ftbDepo; // sayfalar arası hafıza (her sayfanın başındaki betikte)
   const dinleyiciler = new Set();
   const asil = new WeakMap(); // her yazının Türkçe hali
   let gozcu = null;
@@ -190,11 +191,7 @@
   }
 
   function kayitliDil() {
-    try {
-      return localStorage.getItem(ANAHTAR) === "en" ? "en" : "tr";
-    } catch (e) {
-      return "tr";
-    }
+    return depo.oku(ANAHTAR, true) === "en" ? "en" : "tr";
   }
 
   let aktif = kayitliDil();
@@ -247,9 +244,7 @@
     // Harf harf gelen başlıklar bitmiş sayılır, yoksa çeviri yarım kalır
     if (window.FTB && window.FTB.yazilariBitir) window.FTB.yazilariBitir();
     aktif = dil;
-    try {
-      localStorage.setItem(ANAHTAR, dil);
-    } catch (e) {}
+    depo.yaz(ANAHTAR, dil, true);
     uygula(document.body, dil);
     dugmeleriGuncelle();
     dinleyiciler.forEach((f) => f(dil));

@@ -10,6 +10,7 @@
   const kok = document.body.dataset.kok;
   const YUMUSAK = "cubic-bezier(.22,1,.36,1)";
   const FTB = (window.FTB = {});
+  const depo = window.__ftbDepo; // sayfalar arası hafıza (her sayfanın başındaki betikte)
   FTB.azHareket = azHareket;
 
   /* ---------- Küçük yardımcılar ---------- */
@@ -93,9 +94,7 @@
   async function acilisOynat() {
     const kap = document.getElementById("acilis");
     if (!kap) return;
-    try {
-      sessionStorage.setItem("ftb-acilis-goruldu", "1");
-    } catch (e) {}
+    depo.yaz("ftb-acilis-goruldu", "1");
     kaydirmaKilitle();
     const panel = kap.querySelector(".acilis__panel");
     const yazi = kap.querySelector(".acilis__yazi");
@@ -153,9 +152,7 @@
   const hedefRengi = (url) => (/\/hakkimda\/(index\.html)?$/.test(url.pathname) ? "#000" : "#fff");
 
   function kaydet(veri) {
-    try {
-      sessionStorage.setItem("ftb-gecis", JSON.stringify(veri));
-    } catch (e) {}
+    depo.yaz("ftb-gecis", JSON.stringify(veri));
   }
 
   function perdeKapat(renk, sure, gecikme) {
@@ -226,7 +223,7 @@
     if (a.dataset.gecis === "kart" && !azHareket) return ucarakGec(a, url);
     const renk = hedefRengi(url);
     kaydet({ renk });
-    perdeKapat(renk, 220).then(() => (location.href = url.href));
+    perdeKapat(renk, 220).then(() => depo.git(url.href));
   });
 
   // PORTFOLIO: yazı biraz büyür, sonra ekranı doldururken beyaza geçilir
@@ -245,7 +242,7 @@
         fill: "forwards",
       });
       kaydet({ renk: "#fff" });
-      perdeKapat("#fff", 300, 250).then(() => (location.href = url.href));
+      perdeKapat("#fff", 300, 250).then(() => depo.git(url.href));
     });
   }
 
@@ -262,7 +259,7 @@
     };
     document.body.appendChild(window.__ftbUcanYap(ucus));
     kaydet({ renk: "#fff", ucus });
-    perdeKapat("#fff", 300).then(() => (location.href = url.href));
+    perdeKapat("#fff", 300).then(() => depo.git(url.href));
   }
 
   // Geri tuşuyla dönünce (tarayıcı önbelleği) perde ve kopya ekranda kalmasın
@@ -272,9 +269,7 @@
     perdeTemizle();
     document.getElementById("ucan-gorsel")?.remove();
     document.querySelectorAll('[data-gecis="portfolio"]').forEach((a) => a.getAnimations().forEach((x) => x.cancel()));
-    try {
-      sessionStorage.removeItem("ftb-gecis");
-    } catch (err) {}
+    depo.sil("ftb-gecis");
   });
 
   /* ---------- Menü: aşağı kaydırınca saklan, yukarı kaydırınca ya da fare üstteyken göster ---------- */
@@ -750,11 +745,8 @@
     const SEVIYE = 0.1;
     const EN_AZ = 0.15;
     const kayit = (ad, deger) => {
-      try {
-        if (deger === undefined) return sessionStorage.getItem(ad);
-        sessionStorage.setItem(ad, deger);
-      } catch (e) {}
-      return null;
+      if (deger === undefined) return depo.oku(ad);
+      depo.yaz(ad, deger);
     };
     let ctx = null,
       ana = null,
