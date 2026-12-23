@@ -119,7 +119,8 @@
   const ayni = (a, b) => a.tur === b.tur && a.anahtar === b.anahtar;
 
   // Çocukları eskileriyle eşler: aynı tür ve anahtardakiler yerinde güncellenir
-  function cocuklariGuncelle(o, yeniler, ebeveyn, sonraki) {
+  // serbest: başka bir yere (ör. body) taşınan çocuklar; yerleri zaten doğruysa öğeye dokunulmaz (taşınan öğenin animasyonu baştan oynardı)
+  function cocuklariGuncelle(o, yeniler, ebeveyn, sonraki, serbest) {
     const eskiler = o.cocuklar.slice();
     const silinecek = new Set(eskiler);
     o.cocuklar = yeniler.map((v, i) => {
@@ -138,7 +139,7 @@
     let imlec = sonraki;
     const hepsi = o.cocuklar.flatMap(dugumler);
     for (let i = hepsi.length - 1; i >= 0; i--) {
-      if (hepsi[i].parentNode !== ebeveyn || hepsi[i].nextSibling !== imlec) ebeveyn.insertBefore(hepsi[i], imlec);
+      if (hepsi[i].parentNode !== ebeveyn || (!serbest && hepsi[i].nextSibling !== imlec)) ebeveyn.insertBefore(hepsi[i], imlec);
       imlec = hepsi[i];
     }
   }
@@ -149,7 +150,7 @@
     if (v.tur === "#yazi") {
       if (v.yazi !== eski.yazi) o.el.nodeValue = v.yazi;
     } else if (v.tur === Tasiyici) {
-      cocuklariGuncelle(o, v.cocuklar, v.oz.yer, null);
+      cocuklariGuncelle(o, v.cocuklar, v.oz.yer, null, true);
     } else if (o.el) {
       for (const ad in eski.oz) if (!(ad in v.oz)) ozellikYaz(o.el, ad, undefined, eski.oz[ad]);
       for (const ad in v.oz) ozellikYaz(o.el, ad, v.oz[ad], eski.oz[ad]);
