@@ -13,6 +13,14 @@
   const depo = window.__ftbDepo; // sayfalar arası hafıza (her sayfanın başındaki betikte)
   FTB.azHareket = azHareket;
 
+  /* ---------- Adreslerde "index.html" görünmesin (internette) ---------- */
+
+  // Bilgisayardan çift tıklayarak açılınca klasör adresleri çalışmaz, orada index.html kalır.
+  if (location.protocol !== "file:") {
+    document.querySelectorAll('a[href$="index.html"]').forEach((a) => a.setAttribute("href", a.getAttribute("href").replace(/index\.html$/, "")));
+    if (/\/index\.html$/.test(location.pathname)) history.replaceState(history.state, "", location.pathname.replace(/index\.html$/, "") + location.search + location.hash);
+  }
+
   /* ---------- Küçük yardımcılar ---------- */
 
   // Yay (spring) benzetimi: stiffness / damping / mass ile aynı.
