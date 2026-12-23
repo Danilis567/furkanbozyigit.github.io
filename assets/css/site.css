@@ -245,6 +245,11 @@ textarea {
   transform: translateY(-110%);
 }
 
+body[data-sayfa="hakkimda"] .menu {
+  color: #fff;
+  mix-blend-mode: normal;
+}
+
 body[data-sayfa="caravania"] .menu {
   color: #f96938;
   mix-blend-mode: normal;
@@ -1648,6 +1653,11 @@ body[data-sayfa="hakkimda"] {
   object-position: 50% 70%;
   transform: scale(1.1);
   will-change: transform;
+}
+
+/* Kale katmanı biraz aşağı oturur (gökyüzü, sis ve yol yerinde kalır) */
+.sahne img:nth-child(2) {
+  translate: 0 var(--kale-kayma, 11vh);
 }
 
 /* Yazılar okunsun diye sol taraf ve alt kısım kararır */
