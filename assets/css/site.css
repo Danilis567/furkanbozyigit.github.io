@@ -1639,7 +1639,7 @@ body[data-sayfa="hakkimda"] {
   top: -90px;
   bottom: 0;
   overflow: hidden;
-  background: #000;
+  background: linear-gradient(90deg, #b5a693, #9d9389 25%, #797876 50%, #777777 75%, #797876);
   pointer-events: none;
 }
 
@@ -1655,8 +1655,9 @@ body[data-sayfa="hakkimda"] {
   will-change: transform;
 }
 
-/* Kale katmanı biraz aşağı oturur (gökyüzü, sis ve yol yerinde kalır) */
-.sahne img:nth-child(2) {
+/* Gökyüzü, kale ve sis birlikte biraz aşağı oturur (aralarındaki hizayı bozmasın diye üçü beraber), yol yerinde kalır.
+   Gökyüzünün üstünde açılan boşluk gökyüzünün üst satırının renkleriyle dolar. */
+.sahne img:nth-child(-n + 3) {
   translate: 0 var(--kale-kayma, 11vh);
 }
 
