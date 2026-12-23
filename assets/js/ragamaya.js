@@ -109,6 +109,7 @@
 .rg-don{animation:rgSilah .4s ease-out}
 
 /* Sahne açılırken parçalar sırayla perde gibi açılır (gizli, açık, bitti). Bitince kırpma kalkar ki yakınlaşan görsel taşabilsin */
+.rg-gizle{visibility:hidden;pointer-events:none}
 .rg-par{transition:clip-path 1.2s cubic-bezier(.22,1,.36,1) var(--d,0s),opacity .9s ease var(--d,0s),translate 1.2s cubic-bezier(.22,1,.36,1) var(--d,0s)}
 .rg-sahne[data-durum=gizli] .rg-par{clip-path:inset(0 0 100% 0);opacity:.2;translate:0 16px}
 .rg-sahne[data-durum=acik] .rg-par{clip-path:inset(0 0 0 0);opacity:1;translate:0 0}
@@ -125,6 +126,7 @@
 @container (max-width:759px){.rg-sahne{--o:.64}}
 /* Dar ekran: her şey alt alta */
 @container (max-width:689px){
+.rg-gizle{display:none}
 .rg-sahne{height:auto;padding:14px;display:flex;flex-direction:column;gap:16px}
 .rg-kisiler,.rg-zirhlar,.rg-turler,.rg-seviyeler,.rg-karakter,.rg-silah,.rg-ucurucu{position:static;transform:none;width:auto}
 .rg-kisiler{justify-content:center}
@@ -248,6 +250,7 @@
     const [acilis, setAcilis] = useState("gizli");
     const azHareketli = azHareket();
     const durum = azHareketli ? "bitti" : acilis;
+    const gizle = kim === 0 ? "" : " rg-gizle"; // Zırh ve silah paneli kuş seçilince silinmez, saklanır: geri dönünce yeniden çizilmez
     const sahneAc = () => {
       setAcilis((d) => (d === "gizli" ? "acik" : d));
       setTimeout(() => setAcilis("bitti"), 3400);
@@ -379,14 +382,13 @@
                 ),
               ),
             ),
-            kim === 0
-              ? oge(
+            oge(
                   Parca,
                   null,
                   oge(
                     "div",
                     {
-                      className: "rg-zirhlar rg-par",
+                      className: "rg-zirhlar rg-par" + gizle,
                     },
                     oge(Etiket, null, "Zırh"),
                     oge(
@@ -413,7 +415,7 @@
                   oge(
                     "div",
                     {
-                      className: "rg-ikili",
+                      className: "rg-ikili" + gizle,
                     },
                     oge(
                       Yakin,
@@ -452,7 +454,7 @@
                   oge(
                     "div",
                     {
-                      className: "rg-turler rg-par",
+                      className: "rg-turler rg-par" + gizle,
                     },
                     oge(Etiket, null, "Silah"),
                     oge(
@@ -476,7 +478,7 @@
                   oge(
                     "div",
                     {
-                      className: "rg-seviyeler rg-par",
+                      className: "rg-seviyeler rg-par" + gizle,
                     },
                     SEVIYELER.map((n) =>
                       oge(
@@ -495,8 +497,9 @@
                       ),
                     ),
                   ),
-                )
-              : oge(
+                ),
+            kim !== 0 &&
+              oge(
                   Yakin,
                   {
                     key: kim,

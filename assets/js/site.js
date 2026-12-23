@@ -198,7 +198,18 @@
       await perdeAc();
       return ucan.remove();
     }
-    const h = document.getElementById("ana-gorsel").getBoundingClientRect();
+    // Sayfa kendi açılış hareketini bitirene kadar bekle: yerel dosyada görsel anında yüklenir, hedef yer henüz oynarken ölçülürse kopya yanlış yere uçup geri gelir
+    const ana = document.getElementById("ana-gorsel");
+    let son = "";
+    let durgun = 0;
+    for (let i = 0; i < 60 && durgun < 4; i++) {
+      const r = ana.getBoundingClientRect();
+      const imza = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 2)).join();
+      durgun = imza === son ? durgun + 1 : 0;
+      son = imza;
+      await bekle(40);
+    }
+    const h = ana.getBoundingClientRect();
     const secenek = { duration: 750, easing: "cubic-bezier(.65,0,.2,1)", fill: "forwards" };
     const px = (o) => ({ left: o.left + "px", top: o.top + "px", width: o.width + "px", height: o.height + "px" });
     ucan.firstElementChild.animate([{}, px({ left: 0, top: 0, width: h.width, height: h.height })], secenek);
@@ -625,6 +636,7 @@
 
   FTB.karartmaAc = (kutu) => {
     if (azHareket || gecisSuruyor) return;
+    if (document.body.dataset.sayfa === "eser") return; // eser sayfalarında karartma yok, yalnızca galeride
     if (!karartma) {
       karartma = document.createElement("div");
       karartma.className = "karartma";
