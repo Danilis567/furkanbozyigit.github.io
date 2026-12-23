@@ -5,12 +5,13 @@
 
   /* ---------- Sahne: fare ve kaydırmayla katman katman kayar, alt bilginin arkasına kadar uzanır ---------- */
 
-  // Arkadan öne: gökyüzü ve dağlar, kale ve köprü, sis, yol ve atlı
+  // Gökyüzü, kale ve sis tek parça gibi birlikte kayar (ayrı kayarlarsa arkadaki silik kale izi ve kenar ışıkları açığa çıkar).
+  // Yalnızca en öndeki yol ve atlı daha fazla kayar.
   const KATMANLAR = [
-    { fare: 6, kaydir: 20 },
-    { fare: 14, kaydir: 8 },
-    { fare: 26, kaydir: -8 },
-    { fare: 42, kaydir: -26 },
+    { fare: 12, kaydir: 8 },
+    { fare: 12, kaydir: 8 },
+    { fare: 12, kaydir: 8 },
+    { fare: 40, kaydir: -26 },
   ];
   const sahne = document.querySelector(".sahne");
   const altBilgi = document.querySelector(".alt-bilgi");
