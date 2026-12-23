@@ -135,7 +135,7 @@ const sayfaBaglantilari = (kok, aktif, sira, sinif) =>
 
 function menu(kok, aktif) {
   return `<nav class="menu" aria-label="Ana menü">
-  <a class="menu__logo" href="${kok}index.html">${ISIM}</a>
+  ${aktif ? `<a class="menu__logo" href="${kok}index.html">${ISIM}</a>` : `<span class="menu__logo">${ISIM}</span>`}
   <div class="menu__sag">
     ${aktif ? `<a class="menu__baglanti" href="${kok}index.html">Anasayfa</a>` : ""}
     ${sayfaBaglantilari(kok, aktif, ["galeri", "mikatia", "caravania", "hakkimda"], "menu__baglanti")}
