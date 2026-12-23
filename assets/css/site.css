@@ -1670,6 +1670,35 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   padding: 180px 40px 120px;
 }
 
+/* Bilgisayarda sayfa tek ekran: kaydırma yok, alt bilgi ekranın altında hemen görünür */
+@media (min-width: 1200px) and (min-height: 640px) {
+  body[data-sayfa="hakkimda"] {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  body[data-sayfa="hakkimda"] main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .iletisim {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .iletisim__bolum {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 96px 40px 24px;
+  }
+  .iletisim__bolum .kap {
+    flex: 1;
+  }
+}
+
 .iletisim__bolum .kap {
   display: flex;
   flex-wrap: wrap;
