@@ -3,73 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hakkımda | Furkan Taha Bozyiğit</title>
-<meta name="description" content="2D oyun sanatçısı ve konsept artist Furkan Taha Bozyiğit hakkında.">
+<title>Bana ulaş · Furkan Taha Bozyiğit</title>
+<meta name="description" content="Furkan Taha Bozyiğit ile ArtStation ya da e-posta üzerinden iletişim.">
 <meta name="theme-color" content="#000000">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/dil.js" defer></script>
 <script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/iletisim.js" defer></script>
 </head>
-<body data-sayfa="hakkimda">
-<script>(function(){var d=document,b=d.body,a=null,g=null,r=matchMedia("(prefers-reduced-motion: reduce)").matches;try{a=sessionStorage.getItem("ftb-acilis-goruldu");g=sessionStorage.getItem("ftb-gecis");sessionStorage.removeItem("ftb-gecis")}catch(e){}var p=d.createElement("div");p.id="gecis-perdesi";p.className="gecis-perdesi";p.setAttribute("aria-hidden","true");if(!a&&!r){window.__ftbAcilisOlacak=true;b.insertAdjacentHTML("afterbegin",'<div class="acilis" id="acilis" aria-hidden="true"><div class="acilis__panel"><div class="acilis__yazi" lang="en">Welcome</div><div class="acilis__bar"><div class="acilis__dolum"></div></div></div></div>')}else if(g){p.style.background=g;p.style.opacity="1"}b.appendChild(p)})();</script>
+<body data-sayfa="hakkimda" data-kok="../">
+<script>
+(function () {
+  var g = null, a = null, geri = false;
+  try {
+    a = sessionStorage.getItem("ftb-acilis-goruldu");
+    g = JSON.parse(sessionStorage.getItem("ftb-gecis"));
+    sessionStorage.removeItem("ftb-gecis");
+    geri = performance.getEntriesByType("navigation")[0].type === "back_forward";
+  } catch (e) {}
+  window.__ftbSiteIcinden = !!g || geri;
+  window.__ftbUcanYap = function (u) {
+    var d = document.createElement("div"), i = document.createElement("div");
+    var yer = function (n, r) { n.style.left = r[0] + "px"; n.style.top = r[1] + "px"; n.style.width = r[2] + "px"; n.style.height = r[3] + "px"; };
+    d.id = "ucan-gorsel";
+    yer(d, u.kutu);
+    yer(i, u.ic);
+    i.style.backgroundImage = 'url("' + u.src + '")';
+    d.appendChild(i);
+    return d;
+  };
+  var p = document.createElement("div");
+  p.id = "gecis-perdesi";
+  p.setAttribute("aria-hidden", "true");
+  if (!a && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.body.insertAdjacentHTML("afterbegin", '<div class="acilis" id="acilis" aria-hidden="true"><div class="acilis__panel"><div class="acilis__yazi" lang="en">Welcome</div><div class="acilis__bar"><div class="acilis__dolum"></div></div></div></div>');
+  } else if (g) {
+    p.style.background = g.renk;
+    p.style.opacity = "1";
+  }
+  document.body.appendChild(p);
+  if (g && g.ucus) document.body.appendChild(window.__ftbUcanYap(g.ucus));
+})();
+</script>
 <nav class="menu" aria-label="Ana menü">
-  <a class="menu__logo" href="../" lang="en">HOME</a>
+  <a class="menu__logo" href="../index.html">Ana sayfa</a>
   <div class="menu__sag">
-    <div class="menu__baglantilar"><a class="menu__baglanti" href="../konsept-art/">Galeri</a><a class="menu__baglanti" href="../mikatia/">Mikatia</a><a class="menu__baglanti" href="../caravania/">Caravania</a><a class="menu__baglanti" href="../hakkimda/" aria-current="page">Hakkımda</a></div>
-    <div class="menu__dil"><span>TR</span><span>/</span><span>EN</span></div>
-    <button class="ses-dugmesi" type="button" aria-label="Orman sesini aç / kapat" aria-pressed="false"></button>
+    <a class="menu__baglanti" href="../konsept-art/index.html">Galeri</a><a class="menu__baglanti" href="../mikatia/index.html">Mikatia</a><a class="menu__baglanti" href="../caravania/index.html">Caravania</a><a class="menu__baglanti" href="../hakkimda/index.html" aria-current="page">Bana ulaş</a>
+    <div class="menu__dil"><button type="button" data-dil="tr" lang="tr">TR</button><span>/</span><button type="button" data-dil="en" lang="en">EN</button></div>
+    <button class="ses-dugmesi" type="button" aria-label="Sesi aç"></button>
   </div>
 </nav>
 <main>
-<section class="hk-bas" id="hakkimda-sayfa">
-  <div class="kap">
-    <div class="hk-portre">Fotoğraf ya da otoportre</div>
-    <div class="hk-metin yukari-gel">
-      <p class="y-etiket">Hakkımda</p>
-      <h1 class="y-bolum">Merhaba, ben Furkan.</h1>
-      <p class="y-giris">2D oyun sanatçısı ve konsept artistim. Sisli ormanlar, eski kaleler ve içinde hikâye saklayan ortamlar çizmeyi seviyorum.</p>
-      <p class="y-govde">Grafik tasarım eğitimimin son yılındayım. Şu anda iki bağımsız oyunun, Mikatia ve Caravania’nın, bütün görsel dünyasını kuruyorum: ortam konseptlerinden karakterlere, piksel varlıklardan arayüze kadar.</p>
-    </div>
+<div class="iletisim" id="hakkimda-sayfa">
+  <div class="sahne" aria-hidden="true">
+    <img src="../assets/img/eserler/asheswatch/katman-1.jpg" alt="" draggable="false">
+    <img src="../assets/img/eserler/asheswatch/katman-2.webp" alt="" draggable="false">
+    <img src="../assets/img/eserler/asheswatch/katman-3.webp" alt="" draggable="false">
+    <img src="../assets/img/eserler/asheswatch/katman-4.webp" alt="" draggable="false">
   </div>
-</section>
-<section class="hk-uzmanlik">
-  <div class="kap">
-    <div class="bolum__bas">
-      <p class="y-etiket">Uzmanlık</p>
-      <h2 class="y-bolum">Neler çiziyorum</h2>
+  <section class="iletisim__bolum">
+    <div class="kap">
+      <div class="iletisim__yazi yukari-gel">
+        <h1 class="y-bolum" data-yazi="harf">Bir projen mi var?</h1>
+        <p class="y-giris">Bana ArtStation ya da e-posta üzerinden ulaşabilirsin.</p>
+        <a class="y-bolum" href="https://www.artstation.com/yelyre_art" target="_blank" rel="noopener">ArtStation ↗</a>
+      </div>
+      <form class="mail" action="mailto:furkanbozyigitt@hotmail.com" novalidate>
+        <input type="email" name="eposta" autocomplete="email" placeholder="E-posta adresin" aria-label="E-posta adresin">
+        <textarea name="mesaj" rows="6" placeholder="Mesajın" aria-label="Mesajın"></textarea>
+        <div data-dil-yok><button type="submit">Gönder →</button><span role="status"></span></div>
+      </form>
     </div>
-    <ul class="etiketler">
-      <li>Ortam konsepti</li>
-      <li>Karakter tasarımı</li>
-      <li>Oyun içi varlıklar</li>
-      <li>Piksel sanat</li>
-      <li>Kapak illüstrasyonu</li>
-      <li>Süreç ve eskiz</li>
-    </ul>
-  </div>
-</section>
+  </section>
+</div>
 </main>
 <footer class="alt-bilgi">
-  <div class="alt-bilgi__sahne" aria-hidden="true">
-    <div class="alt-bilgi__katman alt-bilgi__katman--arka" data-derinlik="6" data-kaydirma="0"><img src="../assets/img/kapak/1-arka.jpg" alt="" loading="lazy"></div>
-    <div class="katman alt-bilgi__karartma"></div>
-    <div class="katman"><div class="isiklar" data-adet="22" data-renk="#F3E38A" data-boyut="4" data-parlaklik="0.9" data-ust="5" data-alt="75" data-tohum="11"></div></div>
-    <div class="alt-bilgi__katman" data-derinlik="16" data-kaydirma="0"><img src="../assets/img/kapak/5-on-sol.webp" alt="" loading="lazy"></div>
-    <div class="alt-bilgi__katman" data-derinlik="16" data-kaydirma="0"><img src="../assets/img/kapak/6-on-sag.webp" alt="" loading="lazy"></div>
-  </div>
   <div class="alt-bilgi__icerik">
     <div class="alt-bilgi__kimlik">
       <p class="alt-bilgi__isim">Furkan Taha Bozyiğit</p>
-      <p class="alt-bilgi__unvan">2D Game Art &amp; Illustration</p>
+      <p class="alt-bilgi__unvan">2D Oyun Sanatı ve İllüstrasyon</p>
     </div>
     <div class="alt-bilgi__sutunlar">
-      <div class="alt-bilgi__grup"><a class="alt-bilgi__baglanti" href="../mikatia/">Mikatia</a><a class="alt-bilgi__baglanti" href="../konsept-art/">Galeri</a><a class="alt-bilgi__baglanti" href="../caravania/">Caravania</a><a class="alt-bilgi__baglanti" href="../hakkimda/" aria-current="page">Hakkımda</a></div>
-      <div class="alt-bilgi__grup">
-        <a class="alt-bilgi__baglanti" href="https://www.artstation.com/yelyre_art" target="_blank" rel="noopener">ArtStation</a>
-        <a class="alt-bilgi__baglanti" href="mailto:furkanbozyigitt@hotmail.com">E-posta</a>
-      </div>
+      <div class="alt-bilgi__grup"><a class="alt-bilgi__baglanti" href="../mikatia/index.html">Mikatia</a><a class="alt-bilgi__baglanti" href="../konsept-art/index.html">Galeri</a><a class="alt-bilgi__baglanti" href="../caravania/index.html">Caravania</a><a class="alt-bilgi__baglanti" href="../hakkimda/index.html" aria-current="page">Bana ulaş</a></div>
+      <div class="alt-bilgi__grup"><a class="alt-bilgi__baglanti" href="https://www.artstation.com/yelyre_art" target="_blank" rel="noopener">ArtStation</a><a class="alt-bilgi__baglanti" href="mailto:furkanbozyigitt@hotmail.com">E-posta</a></div>
     </div>
     <p class="alt-bilgi__telif">© 2026 Furkan Taha Bozyiğit. Tüm hakları saklıdır.</p>
   </div>

@@ -1,0 +1,98 @@
+/* "Bana ulaş" sayfası: arkada katmanlı Asheswatch sahnesi ve mail formu. */
+
+(function () {
+  "use strict";
+
+  /* ---------- Sahne: fare ve kaydırmayla katman katman kayar, alt bilginin arkasına kadar uzanır ---------- */
+
+  // Arkadan öne: gökyüzü ve dağlar, kale ve köprü, sis, yol ve atlı
+  const KATMANLAR = [
+    { fare: 6, kaydir: 20 },
+    { fare: 14, kaydir: 8 },
+    { fare: 26, kaydir: -8 },
+    { fare: 42, kaydir: -26 },
+  ];
+  const sahne = document.querySelector(".sahne");
+  const altBilgi = document.querySelector(".alt-bilgi");
+  new ResizeObserver(() => (sahne.style.bottom = -altBilgi.offsetHeight + "px")).observe(altBilgi);
+
+  if (!window.FTB.azHareket) {
+    const resimler = [...sahne.querySelectorAll("img")];
+    let hx = 0,
+      hy = 0,
+      x = 0,
+      y = 0;
+    addEventListener(
+      "mousemove",
+      (e) => {
+        hx = e.clientX / innerWidth - 0.5;
+        hy = e.clientY / innerHeight - 0.5;
+      },
+      { passive: true }
+    );
+    const don = () => {
+      x += (hx - x) * 0.07;
+      y += (hy - y) * 0.07;
+      const p = Math.max(-1, Math.min(1, scrollY / innerHeight));
+      resimler.forEach((n, i) => {
+        const l = KATMANLAR[i];
+        n.style.transform = `translate3d(${-x * l.fare}px, ${-y * l.fare * 0.5 - p * l.kaydir}px, 0) scale(1.1)`;
+      });
+      requestAnimationFrame(don);
+    };
+    don();
+  }
+
+  /* ---------- Mail formu: ziyaretçinin posta uygulamasını hazır yazıyla açar ---------- */
+
+  const T = {
+    tr: {
+      eposta: "E-posta adresin",
+      mesaj: "Mesajın",
+      gonder: "Gönder",
+      konu: "Portfolyo sitesinden mesaj",
+      don: "Bana şuradan dönebilirsin",
+      hata: "Geçerli bir e-posta yaz",
+      bos: "Bir mesaj yaz",
+      ac: "Posta uygulaman açılıyor…",
+    },
+    en: {
+      eposta: "Your email",
+      mesaj: "Your message",
+      gonder: "Send",
+      konu: "Message from your portfolio",
+      don: "You can reply to me at",
+      hata: "Enter a valid email",
+      bos: "Write a message",
+      ac: "Opening your mail app…",
+    },
+  };
+  const form = document.querySelector(".mail");
+  const { eposta, mesaj } = form.elements;
+  const dugme = form.querySelector("button");
+  const durum = form.querySelector("[role=status]");
+  let t = T.tr;
+
+  const dileGore = () => {
+    t = T[window.ftbDil.aktif()];
+    for (const alan of [eposta, mesaj]) {
+      alan.placeholder = t[alan.name];
+      alan.setAttribute("aria-label", t[alan.name]);
+    }
+    dugme.textContent = t.gonder + " →";
+    durum.textContent = "";
+  };
+  window.ftbDil.dinle(dileGore);
+  dileGore();
+
+  form.addEventListener("input", () => (durum.textContent = ""));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const adres = eposta.value.trim();
+    const yazi = mesaj.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(adres)) return (durum.textContent = t.hata);
+    if (!yazi) return (durum.textContent = t.bos);
+    durum.textContent = t.ac;
+    location.href = `${form.getAttribute("action")}?subject=${encodeURIComponent(t.konu)}&body=${encodeURIComponent(`${yazi}\n\n${t.don}: ${adres}`)}`;
+  });
+})();

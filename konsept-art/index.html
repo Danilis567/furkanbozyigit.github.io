@@ -3,97 +3,156 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Galeri | Furkan Taha Bozyiğit</title>
+<title>Galeri · Furkan Taha Bozyiğit</title>
 <meta name="description" content="Oyunlar, kapaklar ve kişisel projeler için çizilmiş ortamlar, karakterler ve süreç çalışmaları.">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/dil.js" defer></script>
 <script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/galeri.js" defer></script>
 </head>
-<body data-sayfa="galeri">
-<script>(function(){var d=document,b=d.body,a=null,g=null,r=matchMedia("(prefers-reduced-motion: reduce)").matches;try{a=sessionStorage.getItem("ftb-acilis-goruldu");g=sessionStorage.getItem("ftb-gecis");sessionStorage.removeItem("ftb-gecis")}catch(e){}var p=d.createElement("div");p.id="gecis-perdesi";p.className="gecis-perdesi";p.setAttribute("aria-hidden","true");if(!a&&!r){window.__ftbAcilisOlacak=true;b.insertAdjacentHTML("afterbegin",'<div class="acilis" id="acilis" aria-hidden="true"><div class="acilis__panel"><div class="acilis__yazi" lang="en">Welcome</div><div class="acilis__bar"><div class="acilis__dolum"></div></div></div></div>')}else if(g){p.style.background=g;p.style.opacity="1"}b.appendChild(p)})();</script>
+<body data-sayfa="galeri" data-kok="../">
+<script>
+(function () {
+  var g = null, a = null, geri = false;
+  try {
+    a = sessionStorage.getItem("ftb-acilis-goruldu");
+    g = JSON.parse(sessionStorage.getItem("ftb-gecis"));
+    sessionStorage.removeItem("ftb-gecis");
+    geri = performance.getEntriesByType("navigation")[0].type === "back_forward";
+  } catch (e) {}
+  window.__ftbSiteIcinden = !!g || geri;
+  window.__ftbUcanYap = function (u) {
+    var d = document.createElement("div"), i = document.createElement("div");
+    var yer = function (n, r) { n.style.left = r[0] + "px"; n.style.top = r[1] + "px"; n.style.width = r[2] + "px"; n.style.height = r[3] + "px"; };
+    d.id = "ucan-gorsel";
+    yer(d, u.kutu);
+    yer(i, u.ic);
+    i.style.backgroundImage = 'url("' + u.src + '")';
+    d.appendChild(i);
+    return d;
+  };
+  var p = document.createElement("div");
+  p.id = "gecis-perdesi";
+  p.setAttribute("aria-hidden", "true");
+  if (!a && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.body.insertAdjacentHTML("afterbegin", '<div class="acilis" id="acilis" aria-hidden="true"><div class="acilis__panel"><div class="acilis__yazi" lang="en">Welcome</div><div class="acilis__bar"><div class="acilis__dolum"></div></div></div></div>');
+  } else if (g) {
+    p.style.background = g.renk;
+    p.style.opacity = "1";
+  }
+  document.body.appendChild(p);
+  if (g && g.ucus) document.body.appendChild(window.__ftbUcanYap(g.ucus));
+})();
+</script>
 <nav class="menu" aria-label="Ana menü">
-  <a class="menu__logo" href="../" lang="en">HOME</a>
+  <a class="menu__logo" href="../index.html">Ana sayfa</a>
   <div class="menu__sag">
-    <div class="menu__baglantilar"><a class="menu__baglanti" href="../konsept-art/" aria-current="page">Galeri</a><a class="menu__baglanti" href="../mikatia/">Mikatia</a><a class="menu__baglanti" href="../caravania/">Caravania</a><a class="menu__baglanti" href="../hakkimda/">Hakkımda</a></div>
-    <div class="menu__dil"><span>TR</span><span>/</span><span>EN</span></div>
-    <button class="ses-dugmesi" type="button" aria-label="Orman sesini aç / kapat" aria-pressed="false"></button>
+    <a class="menu__baglanti" href="../konsept-art/index.html" aria-current="page">Galeri</a><a class="menu__baglanti" href="../mikatia/index.html">Mikatia</a><a class="menu__baglanti" href="../caravania/index.html">Caravania</a><a class="menu__baglanti" href="../hakkimda/index.html">Bana ulaş</a>
+    <div class="menu__dil"><button type="button" data-dil="tr" lang="tr">TR</button><span>/</span><button type="button" data-dil="en" lang="en">EN</button></div>
+    <button class="ses-dugmesi" type="button" aria-label="Sesi aç"></button>
   </div>
 </nav>
 <main>
-<section class="sayfa-basi">
+<section class="galeri-basi">
   <div class="kap yukari-gel">
-    <p class="y-etiket">Konsept Art</p>
-    <h1 class="y-bolum">Çizimler</h1>
+    <h1 class="y-bolum" data-yazi="harf">İllüstrasyonlar</h1>
     <p class="y-giris">Oyunlar, kapaklar ve kişisel projeler için çizdiğim ortamlar, karakterler ve süreç çalışmaları.</p>
   </div>
 </section>
 <section class="galeri" aria-label="Eserler">
-  <div class="kap galeri__izgara">
-    <a class="kart" href="deer-in-the-mist/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Deer in The Mist</h2><span class="y-etiket">Ortam</span></div>
+  <div class="kap kart-izgara">
+    <a class="kart" href="../konsept-art/mikatia-castle/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/mikatia-castle/kapak.jpg" alt="Mikatia Castle – vadide bir kale" loading="lazy"></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Mikatia Castle</h2><span class="y-etiket">Çevre</span></div>
     </a>
-    <a class="kart" href="mikatia-castle/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Mikatia Castle</h2><span class="y-etiket">Ortam</span></div>
+    <a class="kart" href="../konsept-art/asheswatch/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/asheswatch/kapak.jpg" alt="Asheswatch: dumanlı tepede karanlık kale" loading="lazy"></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Asheswatch</h2><span class="y-etiket">Çevre</span></div>
     </a>
-    <a class="kart" href="asheswatch/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Asheswatch</h2><span class="y-etiket">Ortam</span></div>
+    <a class="kart" href="../konsept-art/two-cavalry/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/two-cavalry/kapak.jpg" alt="Two Cavalry: tepedeki kale ve iki atlı" loading="lazy"></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Two Cavalry</h2><span class="y-etiket">Çevre</span></div>
     </a>
-    <a class="kart" href="dragon-waterfall/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Dragon Waterfall</h2><span class="y-etiket">Ortam</span></div>
+    <a class="kart" href="../konsept-art/deer-in-the-mist/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/deer-in-the-mist/kapak.jpg" alt="Deer in the Mist: sisli ormanda dereden su içen geyik ve yavrusu" loading="lazy"></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Deer in The Mist</h2><span class="y-etiket">Çevre</span></div>
     </a>
-    <a class="kart" href="fallen-guardian/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Fallen Guardian</h2><span class="y-etiket">Karakter</span></div>
+    <a class="kart" href="../konsept-art/dragon-waterfall/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/dragon-waterfall/kapak.jpg" alt="Dragon Waterfall: şelaleler arasında uçan ejderha" loading="lazy"></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Dragon Waterfall</h2><span class="y-etiket">Çevre</span></div>
     </a>
-    <a class="kart" href="desert-environment/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Desert Environment</h2><span class="y-etiket">Ortam</span></div>
+    <a class="kart" href="../konsept-art/fallen-guardian/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/fallen-guardian/kapak.jpg" alt="Fallen Guardian: ayı postlu kanatlı şövalye" loading="lazy"><span class="serit" aria-hidden="true"><span><b>WORK IN PROGRESS</b><b>✦</b><b>WORK IN PROGRESS</b><b>✦</b><b>WORK IN PROGRESS</b><b>✦</b><b>WORK IN PROGRESS</b><b>✦</b><b>WORK IN PROGRESS</b><b>✦</b><b>WORK IN PROGRESS</b><b>✦</b></span></span></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Fallen Guardian</h2><span class="y-etiket">Karakter</span></div>
     </a>
-    <a class="kart" href="pluvia-cover-art/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Pluvia Cover Art</h2><span class="y-etiket">Kapak ve illüstrasyon</span></div>
+    <a class="kart" href="../konsept-art/desert-environment/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/desert-environment/kapak.jpg" alt="Desert Environment: çölde yüklü bir deve" loading="lazy"></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Desert Environment</h2><span class="y-etiket">Çevre</span></div>
     </a>
-    <a class="kart" href="ragamaya-concept-art-workflow/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Ragamaya Concept Art &amp; Workflow</h2><span class="y-etiket">Eskiz ve süreç</span></div>
+    <a class="kart" href="../konsept-art/pluvia-cover-art/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/pluvia-cover-art/kapak.jpg" alt="Pluvia Cover Art: mağarada fenerli sarı pelerinli karakter" loading="lazy"></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Pluvia Cover Art</h2><span class="y-etiket">Kapak ve illüstrasyon</span></div>
     </a>
-    <a class="kart" href="fire-particle-simulation/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">Fire Particle Simulation</h2><span class="y-etiket">Eskiz ve süreç</span></div>
+    <a class="kart" href="../konsept-art/ragamaya-concept-art-workflow/index.html" data-gecis="kart">
+      <div class="kart__gorsel"><img src="../assets/img/eserler/ragamaya-concept-art-workflow/kapak.jpg" alt="Ragamaya Concept Art &amp; Workflow" loading="lazy"></div>
+      <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Ragamaya Concept Art &amp; Workflow</h2><span class="y-etiket">Eskiz ve süreç</span></div>
     </a>
-    <a class="kart" href="my-other-concepts-sketches/">
-      <div class="kart__gorsel"><div class="kart__gorsel-ic"></div></div>
-      <div class="kart__bilgi"><h2 class="y-kart">My Other Concepts &amp; Sketches</h2><span class="y-etiket">Eskiz ve süreç</span></div>
-    </a>
+  </div>
+</section>
+<section class="galeri eskizler">
+  <div class="kap">
+    <h2 class="y-bolum" data-yazi="harf">Diğer Konseptlerim ve Eskizlerim</h2>
+    <div>
+      <div class="eskiz-izgara">
+      <figure class="eskiz">
+        <button class="eskiz__kutu" type="button" data-baslik="Gün batımında şövalye" aria-label="Gün batımında şövalye (büyüt)"><img src="../assets/img/eskizler/sovalye.jpg" alt="Gün batımında kılıcına yaslanan şövalye" style="object-position:50% 12%" loading="lazy"></button>
+        <figcaption>Gün batımında şövalye</figcaption>
+      </figure>
+      <figure class="eskiz">
+        <button class="eskiz__kutu" type="button" data-baslik="Kaleye bakan karakter" aria-label="Kaleye bakan karakter (büyüt)"><img src="../assets/img/eskizler/kaleye-bakan-karakter.jpg" alt="Kaleye bakan zırhlı karakter" style="object-position:50% 8%" loading="lazy"></button>
+        <figcaption>Kaleye bakan karakter</figcaption>
+      </figure>
+      <figure class="eskiz">
+        <button class="eskiz__kutu" type="button" data-baslik="Kule" aria-label="Kule (büyüt)"><img src="../assets/img/eskizler/kule.jpg" alt="Taş kule" style="object-position:50% 10%" loading="lazy"></button>
+        <figcaption>Kule</figcaption>
+      </figure>
+      <figure class="eskiz">
+        <button class="eskiz__kutu" type="button" data-baslik="Kayalıklar" aria-label="Kayalıklar (büyüt)"><img src="../assets/img/eskizler/kayaliklar.jpg" alt="Kayalıklar eskizi" style="object-position:50% 50%" loading="lazy"></button>
+        <figcaption>Kayalıklar</figcaption>
+      </figure>
+      <figure class="eskiz">
+        <button class="eskiz__kutu" type="button" data-baslik="Bitkiler eskizi" aria-label="Bitkiler eskizi (büyüt)"><img src="../assets/img/eskizler/bitkiler.jpg" alt="Bitkiler eskizi" style="object-position:50% 50%" loading="lazy"></button>
+        <figcaption>Bitkiler eskizi</figcaption>
+      </figure>
+      </div>
+      <h3>Separatörler</h3>
+      <div class="eskiz-izgara">
+      <figure class="eskiz">
+        <button class="eskiz__kutu" type="button" data-baslik="Castles" aria-label="Castles (büyüt)"><img src="../assets/img/eskizler/castles.jpg" alt="Castles separatörü" style="object-position:50% 50%" loading="lazy"></button>
+        <figcaption>Castles</figcaption>
+      </figure>
+      </div>
+    </div>
   </div>
 </section>
 </main>
 <footer class="alt-bilgi">
   <div class="alt-bilgi__sahne" aria-hidden="true">
     <div class="alt-bilgi__katman alt-bilgi__katman--arka" data-derinlik="6" data-kaydirma="0"><img src="../assets/img/kapak/1-arka.jpg" alt="" loading="lazy"></div>
-    <div class="katman alt-bilgi__karartma"></div>
-    <div class="katman"><div class="isiklar" data-adet="22" data-renk="#F3E38A" data-boyut="4" data-parlaklik="0.9" data-ust="5" data-alt="75" data-tohum="11"></div></div>
+    <div class="alt-bilgi__karartma"></div>
+    <div class="isiklar" data-adet="22" data-renk="#F3E38A" data-boyut="4" data-parlaklik="0.9" data-ust="5" data-alt="75" data-tohum="11"></div>
     <div class="alt-bilgi__katman" data-derinlik="16" data-kaydirma="0"><img src="../assets/img/kapak/5-on-sol.webp" alt="" loading="lazy"></div>
     <div class="alt-bilgi__katman" data-derinlik="16" data-kaydirma="0"><img src="../assets/img/kapak/6-on-sag.webp" alt="" loading="lazy"></div>
   </div>
   <div class="alt-bilgi__icerik">
     <div class="alt-bilgi__kimlik">
       <p class="alt-bilgi__isim">Furkan Taha Bozyiğit</p>
-      <p class="alt-bilgi__unvan">2D Game Art &amp; Illustration</p>
+      <p class="alt-bilgi__unvan">2D Oyun Sanatı ve İllüstrasyon</p>
     </div>
     <div class="alt-bilgi__sutunlar">
-      <div class="alt-bilgi__grup"><a class="alt-bilgi__baglanti" href="../mikatia/">Mikatia</a><a class="alt-bilgi__baglanti" href="../konsept-art/" aria-current="page">Galeri</a><a class="alt-bilgi__baglanti" href="../caravania/">Caravania</a><a class="alt-bilgi__baglanti" href="../hakkimda/">Hakkımda</a></div>
-      <div class="alt-bilgi__grup">
-        <a class="alt-bilgi__baglanti" href="https://www.artstation.com/yelyre_art" target="_blank" rel="noopener">ArtStation</a>
-        <a class="alt-bilgi__baglanti" href="mailto:furkanbozyigitt@hotmail.com">E-posta</a>
-      </div>
+      <div class="alt-bilgi__grup"><a class="alt-bilgi__baglanti" href="../mikatia/index.html">Mikatia</a><a class="alt-bilgi__baglanti" href="../konsept-art/index.html" aria-current="page">Galeri</a><a class="alt-bilgi__baglanti" href="../caravania/index.html">Caravania</a><a class="alt-bilgi__baglanti" href="../hakkimda/index.html">Bana ulaş</a></div>
+      <div class="alt-bilgi__grup"><a class="alt-bilgi__baglanti" href="https://www.artstation.com/yelyre_art" target="_blank" rel="noopener">ArtStation</a><a class="alt-bilgi__baglanti" href="mailto:furkanbozyigitt@hotmail.com">E-posta</a></div>
     </div>
     <p class="alt-bilgi__telif">© 2026 Furkan Taha Bozyiğit. Tüm hakları saklıdır.</p>
   </div>

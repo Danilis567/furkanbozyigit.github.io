@@ -1,0 +1,155 @@
+{
+  "asheswatch": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#9e7747",
+      "maske": "assets/img/eserler/asheswatch/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#9e7a47",
+      "maske": "assets/img/eserler/asheswatch/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#e0ab65",
+      "maske": "assets/img/eserler/asheswatch/renk-mavi.webp"
+    }
+  ],
+  "deer-in-the-mist": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#9e882d",
+      "maske": "assets/img/eserler/deer-in-the-mist/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#479e62",
+      "maske": "assets/img/eserler/deer-in-the-mist/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#33939e",
+      "maske": "assets/img/eserler/deer-in-the-mist/renk-mavi.webp"
+    }
+  ],
+  "desert-environment": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#e08322",
+      "maske": "assets/img/eserler/desert-environment/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#ce651f",
+      "maske": "assets/img/eserler/desert-environment/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#22afe0",
+      "maske": "assets/img/eserler/desert-environment/renk-mavi.webp"
+    }
+  ],
+  "dragon-waterfall": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#579e31",
+      "maske": "assets/img/eserler/dragon-waterfall/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#65c2e0",
+      "maske": "assets/img/eserler/dragon-waterfall/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#65e0dc",
+      "maske": "assets/img/eserler/dragon-waterfall/renk-mavi.webp"
+    }
+  ],
+  "fallen-guardian": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#9e5947",
+      "maske": "assets/img/eserler/fallen-guardian/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#69c028",
+      "maske": "assets/img/eserler/fallen-guardian/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#47759e",
+      "maske": "assets/img/eserler/fallen-guardian/renk-mavi.webp"
+    }
+  ],
+  "mikatia-castle": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#d19c35",
+      "maske": "assets/img/eserler/mikatia-castle/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#e0cb65",
+      "maske": "assets/img/eserler/mikatia-castle/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#e0bb65",
+      "maske": "assets/img/eserler/mikatia-castle/renk-mavi.webp"
+    }
+  ],
+  "pluvia-cover-art": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#be911c",
+      "maske": "assets/img/eserler/pluvia-cover-art/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#54ba5c",
+      "maske": "assets/img/eserler/pluvia-cover-art/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#2c9dbd",
+      "maske": "assets/img/eserler/pluvia-cover-art/renk-mavi.webp"
+    }
+  ],
+  "ragamaya-concept-art-workflow": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#ac721d",
+      "maske": "assets/img/eserler/ragamaya-concept-art-workflow/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#829e47",
+      "maske": "assets/img/eserler/ragamaya-concept-art-workflow/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#65b0e0",
+      "maske": "assets/img/eserler/ragamaya-concept-art-workflow/renk-mavi.webp"
+    }
+  ],
+  "two-cavalry": [
+    {
+      "ad": "Kahverengi",
+      "renk": "#e08222",
+      "maske": "assets/img/eserler/two-cavalry/renk-kahverengi.webp"
+    },
+    {
+      "ad": "Yeşil",
+      "renk": "#bb8f54",
+      "maske": "assets/img/eserler/two-cavalry/renk-yesil.webp"
+    },
+    {
+      "ad": "Mavi",
+      "renk": "#6593e0",
+      "maske": "assets/img/eserler/two-cavalry/renk-mavi.webp"
+    }
+  ]
+}
