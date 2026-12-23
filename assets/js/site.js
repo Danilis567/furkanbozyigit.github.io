@@ -717,6 +717,124 @@
       }
     });
 
+  /* ---------- Ana sayfa: Caravania gibi sahne sahne kaydırma ---------- */
+
+  // Kapak, "Ben Furkan" ve alt bilgi birer sahnedir; tekerleğin bir tıkı sıradakine götürür (bilgisayarda).
+  const ESIK = 50; // bu kadar kaydırmadan önce sayfa yerinden oynamaz (tekerleğin bir tıkı yaklaşık 100)
+  const SURE = 850; // sahne geçişinin süresi (ms)
+  const yumusat = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  function sahneKaydirma(kap) {
+    const uygun = window.matchMedia("(min-width: 1200px) and (pointer: fine)");
+    const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let istek = 0;
+    let toplam = 0;
+    let sonOlay = 0;
+    let sonBoy = 0;
+    let sustur = false; // geçişten sonra dokunmatik yüzeyin süren kayması yeni geçiş başlatmasın
+    let durakNo = -1;
+    const kapali = (e) =>
+      !uygun.matches ||
+      azHareket.matches ||
+      document.documentElement.style.overflow === "hidden" ||
+      document.body.style.overflow === "hidden" ||
+      !!(e && e.target instanceof Element && e.target.closest("[role=dialog]"));
+    // Durulacak yerler: her sahnenin başı, ekrandan uzun sahnenin sonu ve sayfanın sonu (alt bilgi).
+    const duraklar = () => {
+      const el = kap;
+      const ekran = window.innerHeight;
+      const enAlt = document.documentElement.scrollHeight - ekran;
+      const y = [];
+      for (const c of Array.from(el.children)) {
+        const r = c.getBoundingClientRect();
+        if (r.height < 100) continue;
+        y.push(r.top + window.scrollY);
+        if (r.height > ekran + 8) y.push(r.bottom + window.scrollY - ekran);
+      }
+      y.push(enAlt);
+      return y
+        .map((v) => Math.round(Math.min(enAlt, Math.max(0, v))))
+        .sort((a, b) => a - b)
+        .filter((v, i, l) => !i || v - l[i - 1] > 8);
+    };
+    const git = (hedef) => {
+      const bas = window.scrollY;
+      let t0 = 0;
+      cancelAnimationFrame(istek);
+      const adim = (t) => {
+        if (!t0) t0 = t;
+        const o = Math.min(1, (t - t0) / SURE);
+        window.scrollTo({ top: bas + (hedef - bas) * yumusat(o), behavior: "instant" });
+        istek = o < 1 ? requestAnimationFrame(adim) : 0;
+      };
+      istek = requestAnimationFrame(adim);
+    };
+    const ilerle = (yon) => {
+      const l = duraklar();
+      const y = window.scrollY;
+      const no = yon > 0 ? l.findIndex((v) => v > y + 8) : l.map((v) => v < y - 8).lastIndexOf(true);
+      if (no < 0) return;
+      durakNo = no;
+      sustur = true;
+      git(l[no]);
+    };
+    const tekerlek = (e) => {
+      if (kapali(e) || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? window.innerHeight : 1);
+      const ara = e.timeStamp - sonOlay;
+      const boy = Math.abs(d);
+      const hizlandi = boy > sonBoy + 15;
+      sonOlay = e.timeStamp;
+      sonBoy = boy;
+      if (istek) return;
+      if (sustur) {
+        if (ara < 140 && !hizlandi && boy < 90) return;
+        sustur = false;
+        toplam = 0;
+      }
+      if (ara > 250 || toplam * d < 0) toplam = 0;
+      toplam += d;
+      if (Math.abs(toplam) < ESIK) return;
+      const yon = Math.sign(toplam);
+      toplam = 0;
+      ilerle(yon);
+    };
+    const tus = (e) => {
+      if (kapali(e) || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+      const h = e.target;
+      if (h.closest && h.closest("input, textarea, select, [contenteditable=true]")) return;
+      if (e.key === " " && h.closest && h.closest("button, a")) return;
+      const yon =
+        e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)
+          ? 1
+          : e.key === "ArrowUp" || e.key === "PageUp" || e.key === " "
+            ? -1
+            : 0;
+      if (!yon) return;
+      e.preventDefault();
+      if (!istek) ilerle(yon);
+    };
+    // Hangi sahnede durulduğunu hatırlar; pencere boyu değişince o sahneye yeniden oturur.
+    const kaydi = () => {
+      if (istek || kapali()) return;
+      durakNo = duraklar().findIndex((v) => Math.abs(v - window.scrollY) < 4);
+    };
+    let bekle = 0;
+    const boyut = () => {
+      const no = durakNo;
+      clearTimeout(bekle);
+      bekle = window.setTimeout(() => {
+        const l = duraklar();
+        if (!kapali() && no > 0 && no < l.length) window.scrollTo({ top: l[no], behavior: "instant" });
+      }, 120);
+    };
+    addEventListener("wheel", tekerlek, { passive: false });
+    window.addEventListener("keydown", tus);
+    window.addEventListener("scroll", kaydi, { passive: true });
+    window.addEventListener("resize", boyut);
+  }
+  if (document.body.dataset.sayfa === "ana") sahneKaydirma(document.querySelector("main"));
+
   /* ---------- Ses dosyası okuma ---------- */
 
   // Site dosyadan (çift tıklayarak) açıldıysa tarayıcı mp3'ü okutmaz; o zaman aynı sesin .mp3.js kopyası kullanılır.

@@ -682,7 +682,10 @@ body[data-sayfa="caravania"] .menu {
 .sanatci {
   position: relative;
   z-index: 1;
-  padding: 230px 40px 150px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 200px 40px 120px;
 }
 
 .sanatci__cizgi {

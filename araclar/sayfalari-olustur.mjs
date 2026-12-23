@@ -135,8 +135,9 @@ const sayfaBaglantilari = (kok, aktif, sira, sinif) =>
 
 function menu(kok, aktif) {
   return `<nav class="menu" aria-label="Ana menü">
-  <a class="menu__logo" href="${kok}index.html">Ana sayfa</a>
+  <a class="menu__logo" href="${kok}index.html">${ISIM}</a>
   <div class="menu__sag">
+    ${aktif ? `<a class="menu__baglanti" href="${kok}index.html">Anasayfa</a>` : ""}
     ${sayfaBaglantilari(kok, aktif, ["galeri", "mikatia", "caravania", "hakkimda"], "menu__baglanti")}
     <div class="menu__dil"><button type="button" data-dil="tr" lang="tr">TR</button><span>/</span><button type="button" data-dil="en" lang="en">EN</button></div>
     <button class="ses-dugmesi" type="button" aria-label="Sesi aç"></button>
@@ -148,11 +149,11 @@ const isiklar = (adet, boyut, parlaklik, ust, alt, tohum) =>
   `<div class="isiklar" data-adet="${adet}" data-renk="#F3E38A" data-boyut="${boyut}" data-parlaklik="${parlaklik}" data-ust="${ust}" data-alt="${alt}" data-tohum="${tohum}"></div>`;
 
 function altBilgi(kok, aktif) {
-  // "Bana ulaş" sayfasında alt bilgi sahnenin devamıdır, orman katmanları olmaz
+  // "Bana ulaş" sayfasında alt bilgi sahnenin devamıdır, ana sayfada düz renktir; ikisinde de orman katmanları olmaz
   const katman = (ad, derinlik, ek = "") =>
     `<div class="alt-bilgi__katman${ek}" data-derinlik="${derinlik}" data-kaydirma="0"><img src="${kok}assets/img/kapak/${ad}" alt="" loading="lazy"></div>`;
   const sahne =
-    aktif === "hakkimda"
+    aktif === "hakkimda" || aktif === ""
       ? ""
       : `
   <div class="alt-bilgi__sahne" aria-hidden="true">
@@ -295,7 +296,7 @@ sayfa({
   <div class="katman" data-derinlik="44">${isiklar(26, 4.5, 1, 8, 62, 3)}</div>
   <div class="katman kapak__yazi-katmani" data-derinlik="44" data-solma>
     <div class="kapak__yazi">
-      <p class="kapak__ust-satir">2D Oyun Çizimi</p>
+      <p class="kapak__ust-satir">2D Oyun Çizimi &amp; İllüstrasyonlar</p>
       <h1 class="y-kapak kapak__baslik"><a href="${kok}konsept-art/index.html" data-gecis="portfolio">Portfolyo</a></h1>
     </div>
   </div>
