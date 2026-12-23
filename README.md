@@ -47,7 +47,7 @@ Türkçe metinler ve eser listesi `araclar/sayfalari-olustur.mjs`, İngilizce ka
 node araclar/sayfalari-olustur.mjs
 ```
 
-Renk paletindeki maskeler önceden hesaplanır. Katmanlı bir eser eklenince ya da kapağı değişince `araclar/renkler.json` güncellenip `node araclar/renk-maskeleri.mjs` çalıştırılır (Playwright ister).
+Renk paletindeki maskeler önceden hesaplanır. Yeni bir eser eklenince ya da görseli değişince önce `node araclar/renk-maskeleri.mjs` (Playwright ister), sonra yukarıdaki betik çalıştırılır.
 
 ## Yayına almak (GitHub Pages)
 
