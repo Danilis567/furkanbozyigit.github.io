@@ -2235,10 +2235,10 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     gap: 2px;
     padding: 5px;
     border-radius: 16px;
-    background: rgba(17, 17, 17, 0.82);
+    background: rgba(255, 255, 255, 0.88);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.18);
     transition: opacity 0.3s ease, transform 0.3s ease;
   }
   .duzen.gizli {
@@ -2252,7 +2252,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     display: grid;
     place-items: center;
     border-radius: 12px;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(0, 0, 0, 0.45);
     transition: color 0.25s ease, background-color 0.25s ease;
   }
   .duzen__dugme svg {
@@ -2261,8 +2261,8 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     fill: currentColor;
   }
   .duzen__dugme[aria-pressed="true"] {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.16);
+    color: #111;
+    background: rgba(0, 0, 0, 0.09);
   }
   .kart-izgara[data-duzen="ikili"] {
     grid-template-columns: 1fr 1fr;
