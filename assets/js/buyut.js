@@ -22,6 +22,7 @@
     acik.add(kaynak);
     const perde = document.createElement("div");
     perde.className = "tam-ekran";
+    perde.dataset.cubuk = "#0b0e10";
     perde.setAttribute("role", "dialog");
     perde.setAttribute("aria-modal", "true");
     perde.setAttribute("aria-label", kaynak.alt);
@@ -94,6 +95,7 @@
 
     olc();
     document.body.appendChild(perde);
+    FTB.cubuk();
     const eskiTasma = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     if (parmakla) {
@@ -123,6 +125,7 @@
         removeEventListener("keydown", tus);
         removeEventListener("resize", boyut);
         perde.remove();
+        FTB.cubuk();
         acik.delete(kaynak);
       };
     };

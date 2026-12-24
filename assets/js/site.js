@@ -374,6 +374,33 @@
     matchMedia("(max-width: 809px)").addEventListener("change", () => menuyuAyarla(false));
   }
 
+  /* ---------- Telefonda tarayıcının saat ve adres çubukları sayfanın rengini alır ---------- */
+
+  // Kapak ekrandayken kapağın üst rengi, tam ekran bir pencere açıkken onun zemini, diğer yerlerde beyaz
+  const ustRenk = document.body.style.getPropertyValue("--ust");
+  const cubukMeta = document.querySelector('meta[name="theme-color"][media]');
+  let cubukSimdi = ustRenk;
+  FTB.cubuk = () => {
+    if (!ustRenk) return;
+    const pencere = [...document.querySelectorAll("[data-cubuk]")].pop();
+    const kapak = document.querySelector(".kapak, .ana-gorsel");
+    const renk = pencere ? pencere.dataset.cubuk : kapak.getBoundingClientRect().bottom > 0 ? ustRenk : "#ffffff";
+    if (renk === cubukSimdi) return;
+    cubukSimdi = renk;
+    cubukMeta.content = renk;
+    document.body.style.setProperty("--ust", renk);
+  };
+  addEventListener("scroll", FTB.cubuk, { passive: true });
+  FTB.cubuk();
+
+  // Telefonda ana sayfa kapağına dokununca sayfa bir sonraki bölüme kayar
+  const anaKapak = document.querySelector(".kapak");
+  if (anaKapak)
+    anaKapak.addEventListener("click", (e) => {
+      if (!matchMedia("(max-width: 809px)").matches || e.target.closest("a, button")) return;
+      scrollTo({ top: anaKapak.offsetHeight, behavior: azHareket ? "auto" : "smooth" });
+    });
+
   /* ---------- Fare parallax'ı ---------- */
 
   const katmanlar = [...document.querySelectorAll("[data-derinlik]")].map((el) => ({

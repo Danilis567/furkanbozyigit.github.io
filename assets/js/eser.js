@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const { azHareket, karartmaAc, karartmaKapat, perdeAcilisi, fareYeri, telefon, tamEkran, ikiParmak, enUstte, CARPI } = window.FTB;
+  const { azHareket, karartmaAc, karartmaKapat, perdeAcilisi, fareYeri, telefon, tamEkran, ikiParmak, enUstte, cubuk, CARPI } = window.FTB;
   const YUMUSAK = "cubic-bezier(0.22, 1, 0.36, 1)";
   const EGRI = "cubic-bezier(0.65, 0, 0.2, 1)";
   const anaKutu = document.getElementById("ana-gorsel");
@@ -345,6 +345,10 @@
     const sure = azHareket ? 1 : 900;
     const perde = el("div", {}, document.body);
     perde.className = "yigin";
+    perde.dataset.cubuk = "#0b1214";
+    cubuk();
+    const beyazAlan = el("div", {}, perde);
+    beyazAlan.className = "yigin__beyaz";
     perde.setAttribute("role", "dialog");
     perde.setAttribute("aria-modal", "true");
     perde.setAttribute("aria-label", "Katmanlar");
@@ -369,6 +373,29 @@
     kapatma.setAttribute("aria-label", "Kapat");
     kapatma.innerHTML = CARPI;
 
+    // Öne gelen katmanın arkası beyaza boyanır; boya düğmeden yayılır
+    const daire = el("button", {}, perde);
+    daire.type = "button";
+    daire.className = "yigin__daire";
+    let beyaz = false;
+    const beyazYap = (v) => {
+      beyaz = v;
+      perde.classList.toggle("beyaz", v);
+      daire.setAttribute("aria-label", v ? "Arka planı şeffaf yap" : "Arka planı beyaz yap");
+      perde.dataset.cubuk = v ? "#ffffff" : "#0b1214";
+      cubuk();
+    };
+    beyazYap(false);
+    parcalar.forEach((d) => {
+      // Yakından bakarken de beyaz kalır
+      d.firstChild.addEventListener("onizleme", ({ detail }) => {
+        if (!detail || !beyaz) return;
+        detail.perde.classList.add("beyaz");
+        detail.perde.dataset.cubuk = "#ffffff";
+        cubuk();
+      });
+    });
+
     let secili = -1,
       kapaniyor = false;
     const n = parcalar.length;
@@ -386,6 +413,8 @@
         d.style.opacity = secili === -1 || one ? "1" : "0.16";
         d.classList.toggle("one", one);
       });
+      perde.classList.toggle("secildi", secili !== -1);
+      if (secili === -1 && beyaz) beyazYap(false);
       ad.textContent = secili === -1 ? "Katmanlar" : paneller[secili].dataset.ad;
       alt.textContent = secili === -1 ? "Tek tek görmek için dokun" : `${secili + 1}. katman`;
     };
@@ -413,11 +442,14 @@
       if (kapaniyor) return;
       kapaniyor = true;
       clearTimeout(acilma);
+      if (beyaz) beyazYap(false);
+      perde.classList.remove("secildi");
       topla();
       yazi.style.opacity = "0";
       setTimeout(() => perde.classList.remove("acik"), sure * 0.75);
       setTimeout(() => {
         perde.remove();
+        cubuk();
         document.documentElement.style.overflow = eskiTasma;
         removeEventListener("keydown", tus);
         removeEventListener("resize", diz);
@@ -431,6 +463,7 @@
     perde.addEventListener("click", (e) => {
       if (kapaniyor) return;
       if (e.target.closest(".kapat-dugmesi")) return kapat();
+      if (e.target.closest(".yigin__daire")) return beyazYap(!beyaz);
       const i = parcalar.indexOf(e.target.closest(".yigin__katman"));
       // Bir katman öndeyken her dokunuş yığına döner
       if (secili !== -1) secili = -1;

@@ -13,6 +13,7 @@
     "BANA ULAŞ": "CONTACT ME",
     "E-posta": "Email",
     "Aşağı kaydır": "Scroll down",
+    "Dokun veya aşağı kaydır": "Tap or scroll down",
     "2D Oyun Çizimi & İllüstrasyonlar": "2D Game Art & Illustrations",
     "Anasayfa": "Home",
     "Portfolyo": "Portfolio",

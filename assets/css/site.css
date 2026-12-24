@@ -33,6 +33,22 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Yalnızca çizgisi görünen yazı için: harflerin üst üste binen parçaları birleştirilmiş Montserrat 800 (büyük harfler) */
+@font-face {
+  font-family: "Montserrat Cizgi";
+  src: url("../font/montserrat-cizgi-latin.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat Cizgi";
+  src: url("../font/montserrat-cizgi-latin-ext.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+011E, U+0130, U+015E;
+}
+
 :root {
   --kagit: #ffffff;
   --murekkep: #000000;
@@ -1425,7 +1441,7 @@ body[data-sayfa="ana"] .alt-bilgi {
 }
 
 .iletisim-kutusu strong {
-  font: 800 38px/1 var(--f-baslik);
+  font: 800 38px/1 "Montserrat Cizgi", var(--f-baslik);
   letter-spacing: 0.01em;
   white-space: nowrap;
   color: transparent;
@@ -2093,6 +2109,37 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   }
 }
 
+/* ---------- Telefon: tarayıcı çubukları ---------- */
+
+.yalniz-telefon,
+.eser__ipucu {
+  display: none;
+}
+
+@media (max-width: 809px) {
+  /* Saat ve adres çubuğu gövdenin rengini alır (site.js değiştirir), sayfanın kendi zemini beyaz kalır */
+  body[style*="--ust"] {
+    background: var(--ust);
+  }
+  body[style*="--ust"] > main {
+    background: var(--kagit);
+  }
+  .yalniz-genis {
+    display: none;
+  }
+  .yalniz-telefon {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+/* Çentikli telefon yan tutulunca içerik çentiğin altında kalmasın */
+body,
+.menu {
+  margin-left: env(safe-area-inset-left, 0px);
+  margin-right: env(safe-area-inset-right, 0px);
+}
+
 /* ---------- Telefon: kapak ---------- */
 
 @media (max-width: 809px) {
@@ -2101,10 +2148,23 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     height: var(--boy);
     min-height: 0;
   }
+  /* Kapak, adres çubuğunun arkasında da sürer; --alt-pay çubuğun kaplayabileceği yer */
   @supports (height: 100svh) {
     .kapak {
-      --boy: max(100svh, 520px);
+      --alt-pay: calc(100lvh - 100svh + 40px);
+      --boy: calc(max(100svh, 520px) + var(--alt-pay));
     }
+  }
+  .kapak::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 90px;
+    background: linear-gradient(#213033, rgba(33, 48, 51, 0));
+    pointer-events: none;
+  }
+  .kapak__ipucu {
+    bottom: calc(36px + var(--alt-pay, 0px));
   }
   /* PORT ve FOLYO ekranı kenardan kenara doldurur, FOLYO'nun altı geyiğin sırtının arkasına girer.
      Geyiğin sırtı kapak resminin %53,2'sinde; resim kapaktan 90px taşar. */
@@ -2144,7 +2204,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   .kapak__derinlik {
     position: absolute;
     left: 50%;
-    bottom: 128px;
+    bottom: calc(128px + var(--alt-pay, 0px));
     transform: translateX(-50%);
     display: flex;
     align-items: center;
@@ -2192,14 +2252,14 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
 /* Kısa telefonlarda düğme yavru geyiğin üstüne binmesin */
 @media (max-width: 809px) and (max-height: 740px) {
   .kapak__ipucu {
-    bottom: 18px;
+    bottom: calc(18px + var(--alt-pay, 0px));
     gap: 8px;
   }
   .ipucu-cizgi {
     height: 22px;
   }
   .kapak__derinlik {
-    bottom: 78px;
+    bottom: calc(78px + var(--alt-pay, 0px));
   }
 }
 
@@ -2419,6 +2479,77 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   object-fit: cover;
 }
 
+/* Seçilen katmanın arkası: beyaz, düğmesinden yayılır */
+.yigin__beyaz {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  background: #fff;
+  clip-path: circle(0 at calc(50% + 34px) calc(100% - 52px - env(safe-area-inset-bottom, 0px)));
+  pointer-events: none;
+  transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.yigin.beyaz .yigin__beyaz {
+  clip-path: circle(150% at calc(50% + 34px) calc(100% - 52px - env(safe-area-inset-bottom, 0px)));
+}
+
+.yigin.beyaz .yigin__katman.one {
+  background: transparent;
+}
+
+.yigin__daire {
+  position: absolute;
+  left: calc(50% + 10px);
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(20, 26, 28, 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.yigin__daire::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.yigin.beyaz .yigin__daire::before {
+  background: conic-gradient(#fff 0 25%, #8a8a8a 0 50%, #fff 0 75%, #8a8a8a 0);
+}
+
+.yigin.secildi .yigin__daire {
+  opacity: 1;
+  visibility: visible;
+}
+
+.yigin .kapat-dugmesi {
+  transition: transform 0.35s var(--yumusak);
+}
+
+.yigin.secildi .kapat-dugmesi {
+  transform: translateX(-34px);
+}
+
+.yigin.beyaz .yigin__yazi {
+  color: #111;
+}
+
+.yigin.beyaz .yigin__yazi span {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.tam-ekran.beyaz .tam-ekran__zemin {
+  background: #fff;
+}
+
 .yigin__yazi {
   position: absolute;
   left: 20px;
@@ -2430,7 +2561,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   gap: 8px;
   text-align: center;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.3s ease, color 0.5s ease;
 }
 
 .yigin__yazi strong {
@@ -2450,6 +2581,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   }
   @supports (height: 100svh) {
     .eser {
+      --alt-pay: calc(100lvh - 100svh + 40px);
       --boy: max(100svh, 520px);
     }
   }
@@ -2460,7 +2592,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   /* Eser bütün ekranı kaplar */
   .eser > .kap > .ana-gorsel {
     width: 100vw;
-    height: var(--boy);
+    height: calc(var(--boy) + var(--alt-pay, 0px)); /* adres çubuğunun arkasında da sürer */
     margin: 0 -20px;
     aspect-ratio: auto;
     border-radius: 0;
@@ -2486,7 +2618,9 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     z-index: 4;
     border: 0;
     border-radius: 0;
-    background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3) 11%, transparent 24%, transparent 48%, rgba(0, 0, 0, 0.78));
+    background:
+      linear-gradient(var(--eser-ust), transparent 90px),
+      linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3) 11%, transparent 24%, transparent 48%, rgba(0, 0, 0, 0.78));
   }
   .ana-gorsel > .yil,
   .ana-gorsel > .katmanlar {
@@ -2555,8 +2689,31 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   .palet {
     left: 20px;
     right: auto;
-    bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(34px + env(safe-area-inset-bottom, 0px) + var(--alt-pay, 0px));
     margin: 0;
+  }
+  .eser__ipucu {
+    position: absolute;
+    right: 20px;
+    bottom: calc(34px + env(safe-area-inset-bottom, 0px) + var(--alt-pay, 0px));
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 104px;
+    height: 44px;
+    color: #fff;
+    font: 400 13px/1.35 var(--f-metin);
+    text-align: right;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .eser__ipucu .ipucu-cizgi {
+    flex: none;
+    height: 36px;
+  }
+  .ana-gorsel:has(.palet.acik) .eser__ipucu {
+    opacity: 0;
   }
   .ana-gorsel:has(.katman-ikonu) .palet,
   .tam-ekran:has(.katman-ikonu) .palet {
@@ -2612,6 +2769,9 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   }
   .bosluk {
     display: none;
+  }
+  .iletisim-kutusu strong {
+    font-size: min(38px, 10vw);
   }
 }
 

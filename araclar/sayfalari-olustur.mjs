@@ -19,11 +19,13 @@ const EPOSTA = "mailto:furkanbozyigitt@hotmail.com";
 // Galerideki sırayla. Her eserin görselleri assets/img/eserler/<slug>/ klasöründedir:
 //   kapak.jpg, yakin-1..3.jpg, katman-1.jpg (en arka) ve katman-2..4.webp (öne doğru), eski-1..2.jpg, once.jpg
 // odak: telefonda dik kırpılan kapağın yatay odağı (%)
+// ust: kapağın üst kenarının rengi; telefonda saat ve pil satırı bu renge boyanır
 const ESERLER = [
   {
     baslik: "Mikatia Castle",
     slug: "mikatia-castle",
     odak: 54,
+    ust: "#727272",
     kategori: "Çevre",
     alt: "Mikatia Castle – vadide bir kale",
     yakin: ["kale yakın plan", "kalenin solundaki ağaçlar", "koyunlar"],
@@ -34,6 +36,7 @@ const ESERLER = [
     baslik: "Asheswatch",
     slug: "asheswatch",
     odak: 47,
+    ust: "#373634",
     kategori: "Çevre",
     alt: "Asheswatch: dumanlı tepede karanlık kale",
     yakin: ["ana kule", "köprü başı ve evler", "atlı yolcu"],
@@ -44,6 +47,7 @@ const ESERLER = [
     baslik: "Two Cavalry",
     slug: "two-cavalry",
     odak: 61,
+    ust: "#485162",
     kategori: "Çevre",
     alt: "Two Cavalry: tepedeki kale ve iki atlı",
     yakin: ["kale", "mızraklı süvari", "koşan atlı"],
@@ -53,6 +57,7 @@ const ESERLER = [
     baslik: "Deer in The Mist",
     slug: "deer-in-the-mist",
     odak: 48,
+    ust: "#1b2729",
     kategori: "Çevre",
     alt: "Deer in the Mist: sisli ormanda dereden su içen geyik ve yavrusu",
     yakin: ["geyik ve yavrusu", "yapraklı dal", "genç ağaç"],
@@ -67,6 +72,7 @@ const ESERLER = [
     baslik: "Dragon Waterfall",
     slug: "dragon-waterfall",
     odak: 61,
+    ust: "#354343",
     kategori: "Çevre",
     alt: "Dragon Waterfall: şelaleler arasında uçan ejderha",
     yakin: ["ejderha", "yolcular", "sütun ve su"],
@@ -76,6 +82,7 @@ const ESERLER = [
     baslik: "Fallen Guardian",
     slug: "fallen-guardian",
     odak: 60,
+    ust: "#2e2d2e",
     kategori: "Karakter",
     alt: "Fallen Guardian: ayı postlu kanatlı şövalye",
     yakin: ["ayı", "miğfer ve hale", "haç işlemeli zırh"],
@@ -84,6 +91,7 @@ const ESERLER = [
     baslik: "Desert Environment",
     slug: "desert-environment",
     odak: 83,
+    ust: "#285b6c",
     kategori: "Çevre",
     alt: "Desert Environment: çölde yüklü bir deve",
     yakin: ["deve", "kaya kemer", "kayalıklar"],
@@ -93,6 +101,7 @@ const ESERLER = [
     baslik: "Pluvia Cover Art",
     slug: "pluvia-cover-art",
     odak: 57,
+    ust: "#07080a",
     kategori: "Kapak ve illüstrasyon",
     alt: "Pluvia Cover Art: mağarada fenerli sarı pelerinli karakter",
   },
@@ -100,6 +109,7 @@ const ESERLER = [
     baslik: "Ragamaya Concept Art & Workflow",
     slug: "ragamaya-concept-art-workflow",
     odak: 64,
+    ust: "#12120b",
     kategori: "Eskiz ve süreç",
     alt: "Ragamaya Concept Art & Workflow",
     ragamaya: true, // karakter ekranı (assets/js/ragamaya.js)
@@ -275,21 +285,21 @@ const ILK_BETIK = `<script>
 })();
 </script>`;
 
-function sayfa({ yol, baslik, aciklama, id, aktif, betikler = [], govde }) {
+function sayfa({ yol, baslik, aciklama, id, aktif, betikler = [], ust, govde }) {
   const kok = "../".repeat(yol.split("/").filter(Boolean).length);
   const js = ["dil", "site", ...betikler].map((ad) => `<script src="${kok}assets/js/${ad}.js" defer></script>`).join("\n");
   const html = `<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${k(baslik)}</title>
 <meta name="description" content="${k(aciklama)}">
-<meta name="theme-color" content="${id === "hakkimda" ? "#000000" : "#ffffff"}">
+${ust ? `<meta name="theme-color" media="(max-width: 809px)" content="${ust}">\n` : ""}<meta name="theme-color" content="${id === "hakkimda" ? "#000000" : "#ffffff"}">
 <link rel="stylesheet" href="${kok}assets/css/site.css">
 ${js}
 </head>
-<body data-sayfa="${id}" data-kok="${kok}">
+<body data-sayfa="${id}" data-kok="${kok}"${ust ? ` style="--ust:${ust}"` : ""}>
 ${ILK_BETIK}
 ${menu(kok, aktif)}
 <main>
@@ -310,6 +320,7 @@ ${altBilgi(kok, aktif)}
 sayfa({
   yol: "",
   id: "ana",
+  ust: "#213033",
   aktif: "",
   baslik: `${ISIM} · 2D Game Art & Illustration`,
   aciklama: `2D oyun sanatçısı ve konsept artist ${ISIM}’in portfolyosu: ortamlar, karakterler ve geliştirilen oyunlar Mikatia ile Caravania.`,
@@ -334,7 +345,7 @@ sayfa({
     <div class="geyik-kafa geyik-kafa--yavru" data-pivot="0.4254,0.7398">${resim("4b-yavru-bas.webp")}</div>
   </div>
   <button class="kapak__derinlik" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4.5" width="8" height="15" rx="1.8" transform="rotate(14 12 12)"/><path d="M4 9v6M20 9v6"/></svg><span>Derinlik için dokun</span></button>
-  <div class="kapak__ipucu" aria-hidden="true"><span>Aşağı kaydır</span><span class="ipucu-cizgi"></span></div>
+  <div class="kapak__ipucu" aria-hidden="true"><span class="yalniz-genis">Aşağı kaydır</span><span class="yalniz-telefon">Dokun veya aşağı kaydır</span><span class="ipucu-cizgi"></span></div>
 </header>
 
 <section class="sanatci" id="hakkimda-bolum" aria-labelledby="sanatci-baslik">
@@ -428,8 +439,9 @@ function eserSayfasi(kok, e) {
         <p class="katmanlar__ipucu">Tıkla ve önizle</p>
       </div>`
     : "";
-  bolumler.push(`<div class="ana-gorsel" id="ana-gorsel" style="--odak:${e.odak}%">
+  bolumler.push(`<div class="ana-gorsel" id="ana-gorsel" style="--odak:${e.odak}%;--eser-ust:${e.ust}">
       <img src="${g("kapak.jpg")}" alt="${k(e.alt)}" draggable="false">${e.yil ? `<span class="yil">${e.yil}</span>` : ""}${katmanlar}
+      <div class="eser__ipucu" aria-hidden="true"><span>Dokun veya aşağı kaydır</span><span class="ipucu-cizgi"></span></div>
       <div class="palet" id="palet" data-renkler="${k(JSON.stringify(RENKLER[e.slug]))}"></div>
     </div>`);
 
@@ -484,6 +496,7 @@ for (const e of ESERLER)
   sayfa({
     yol: `konsept-art/${e.slug}`,
     id: "eser",
+    ust: e.ust,
     aktif: "",
     betikler: ["buyut", "eser", ...(e.ragamaya ? ["arayuz", "ragamaya-telefon", "ragamaya"] : [])],
     baslik: `${e.baslik} · ${ISIM}`,
