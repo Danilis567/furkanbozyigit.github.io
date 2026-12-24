@@ -153,7 +153,6 @@
   /* ---------- Sayfa geçişleri ---------- */
 
   const perde = document.getElementById("gecis-perdesi");
-  const ucan = document.getElementById("ucan-gorsel"); // galeriden gelen kartın kopyası (varsa)
   const siteIcinden = !!window.__ftbSiteIcinden; // başka bir sayfamızdan gelindi
   let gecisSuruyor = false;
 
@@ -163,21 +162,13 @@
     depo.yaz("ftb-gecis", JSON.stringify(veri));
   }
 
-  function perdeKapat(renk, sure, gecikme) {
-    perde.style.background = renk;
+  // Perde kapanmaya başlar başlamaz sonraki sayfa istenir; sayfa çoğunlukla önceden indiği için perde tam kapanınca gelir
+  function gec(url, veri, sure = 150, gecikme = 0) {
+    kaydet(veri);
+    perde.style.background = veri.renk;
     perde.style.pointerEvents = "auto";
-    return perde.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: sure,
-      delay: gecikme || 0,
-      easing: "ease-in",
-      fill: "forwards",
-    }).finished;
-  }
-
-  function perdeAc() {
-    return perde
-      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "ease-out", fill: "forwards" })
-      .finished.then(perdeTemizle);
+    perde.animate([{ opacity: 0 }, { opacity: 1 }], { duration: sure, delay: gecikme, easing: "ease-out", fill: "forwards" });
+    setTimeout(() => depo.git(url.href), gecikme + sure - 40);
   }
 
   function perdeTemizle() {
@@ -186,42 +177,7 @@
     perde.style.pointerEvents = "";
   }
 
-  // Yeni sayfa açılırken perde kalkar; galeriden gelindiyse kartın görseli önce büyük görselin yerine uçar
-  async function gelis() {
-    if (perde.style.opacity !== "1") return;
-    if (!ucan) return perdeAc();
-    const gorsel = document.querySelector("#ana-gorsel img");
-    const basla = Date.now();
-    while (gorsel && !gorsel.complete && Date.now() - basla < 500) await bekle(30); // uçan kopya zaten görünüyor, büyük resmi fazla bekleme
-    if (!gorsel) {
-      ucan.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
-      await perdeAc();
-      return ucan.remove();
-    }
-    // Sayfa kendi açılış hareketini bitirene kadar bekle: yerel dosyada görsel anında yüklenir, hedef yer henüz oynarken ölçülürse kopya yanlış yere uçup geri gelir
-    const ana = document.getElementById("ana-gorsel");
-    let son = "";
-    let durgun = 0;
-    for (let i = 0; i < 40 && durgun < 2; i++) {
-      const r = ana.getBoundingClientRect();
-      const imza = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 2)).join();
-      durgun = imza === son ? durgun + 1 : 0;
-      son = imza;
-      await bekle(30);
-    }
-    const h = ana.getBoundingClientRect();
-    const secenek = { duration: 600, easing: "cubic-bezier(.65,0,.2,1)", fill: "forwards" };
-    const px = (o) => ({ left: o.left + "px", top: o.top + "px", width: o.width + "px", height: o.height + "px" });
-    const kapak = getComputedStyle(gorsel); // telefonda kapak dik kırpılır, odağı ortada olmayabilir
-    ucan.firstElementChild.animate(
-      [{}, { ...px({ left: 0, top: 0, width: h.width, height: h.height }), backgroundPosition: kapak.objectPosition }],
-      secenek
-    );
-    await ucan.animate([{}, { ...px(h), borderRadius: getComputedStyle(ana).borderRadius }], secenek).finished;
-    perdeAc();
-    await ucan.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: 150, fill: "forwards" }).finished;
-    ucan.remove();
-  }
+  // Yeni sayfada perdenin kalkması ve kartın uçuşu her sayfanın başındaki betikte: bu dosyanın inmesini beklemez
 
   function icBaglanti(a, e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
@@ -244,9 +200,7 @@
     FTB.karartmaKapat(true);
     if (a.dataset.gecis === "portfolio" && !azHareket) return buyuyerekGec(a, url);
     if (a.dataset.gecis === "kart" && !azHareket) return ucarakGec(a, url);
-    const renk = hedefRengi(url);
-    kaydet({ renk });
-    perdeKapat(renk, 220).then(() => depo.git(url.href));
+    gec(url, { renk: hedefRengi(url) });
   });
 
   // PORTFOLIO: yazı biraz büyür, sonra ekranı doldururken beyaza geçilir
@@ -254,19 +208,11 @@
     const katman = a.closest(".kapak__yazi-katmani");
     katman.style.zIndex = "9000";
     setTimeout(() => (katman.style.zIndex = ""), 2500);
-    a.animate([{ transform: "scale(1)" }, { transform: "scale(1.15)" }], {
-      duration: 350,
-      easing: YUMUSAK,
+    a.animate([{ transform: "scale(1)", easing: YUMUSAK }, { transform: "scale(1.12)", offset: 0.25, easing: "cubic-bezier(.7,0,.84,0)" }, { transform: "scale(40)" }], {
+      duration: 700,
       fill: "forwards",
-    }).finished.then(() => {
-      a.animate([{ transform: "scale(1.15)" }, { transform: "scale(40)" }], {
-        duration: 800,
-        easing: "cubic-bezier(.7,0,.84,0)",
-        fill: "forwards",
-      });
-      kaydet({ renk: "#fff" });
-      perdeKapat("#fff", 300, 250).then(() => depo.git(url.href));
     });
+    gec(url, { renk: "#fff" }, 180, 320);
   }
 
   // Galeri kartı: görselin kopyası yerinde kalır, sayfa beyaza döner; kopya yeni sayfada büyük görsele uçar
@@ -281,8 +227,49 @@
       ic: [ir.left - r.left, ir.top - r.top, ir.width, ir.height],
     };
     document.body.appendChild(window.__ftbUcanYap(ucus));
-    kaydet({ renk: "#fff", ucus });
-    perdeKapat("#fff", 200).then(() => depo.git(url.href));
+    gec(url, { renk: "#fff", ucus });
+  }
+
+  /* ---------- Sayfaları önceden indirme ---------- */
+
+  // Sayfa açıldıktan sonra, boş anda bağlantı verilen sayfalar ve betikleri tarayıcı önbelleğine alınır.
+  // Dokununca internet beklenmez. GitHub dosyaları 10 dakika taze sayar, sonra dokunma anında yenilenir.
+  const inen = new Map();
+  const TAZE = 9 * 60 * 1000;
+  function onceden(adres) {
+    if (Date.now() - (inen.get(adres) || -TAZE) < TAZE) return Promise.resolve();
+    inen.set(adres, Date.now());
+    return fetch(adres, { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((metin) => {
+        if (!/\/$|\.html$/.test(new URL(adres).pathname)) return;
+        const betikler = [...metin.matchAll(/<script src="([^"]+)"/g)].map((m) => new URL(m[1], adres).href);
+        const buradakiler = [...document.scripts].map((s) => s.src);
+        return Promise.all(betikler.filter((b) => !buradakiler.includes(b)).map(onceden));
+      })
+      .catch(() => inen.delete(adres));
+  }
+  if (location.protocol !== "file:") {
+    const adresi = (a) => {
+      const url = new URL(a.href, location.href);
+      return url.host === location.host && /^http/.test(url.protocol) && url.pathname !== location.pathname && !a.hasAttribute("download") ? url.origin + url.pathname : null;
+    };
+    const niyet = (e) => {
+      const a = e.target.closest && e.target.closest("a[href]");
+      const adres = a && adresi(a);
+      if (adres) onceden(adres);
+    };
+    addEventListener("pointerdown", niyet, { passive: true });
+    addEventListener("pointerover", niyet, { passive: true });
+    const tasarruf = navigator.connection && navigator.connection.saveData;
+    const hepsi = async () => {
+      for (const adres of new Set([...document.querySelectorAll("a[href]")].map(adresi).filter(Boolean))) await onceden(adres);
+    };
+    if (!tasarruf) {
+      const basla = () => setTimeout(hepsi, 300);
+      if (document.readyState === "complete") basla();
+      else addEventListener("load", basla);
+    }
   }
 
   // Geri tuşuyla dönünce (tarayıcı önbelleği) perde ve kopya ekranda kalmasın
@@ -1131,5 +1118,4 @@
   /* ---------- Başlat ---------- */
 
   if (document.getElementById("acilis")) acilisOynat();
-  else gelis();
 })();

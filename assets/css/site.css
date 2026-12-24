@@ -372,6 +372,11 @@ body[data-sayfa="caravania"] .menu {
   background: center / cover no-repeat;
 }
 
+/* Galeriden uçan kopya yerine varana kadar büyük görsel gizli */
+.ucuyor #ana-gorsel {
+  visibility: hidden;
+}
+
 /* Fare bir görselin üstündeyken geri kalan her şeyi biraz karartır */
 .karartma {
   position: fixed;

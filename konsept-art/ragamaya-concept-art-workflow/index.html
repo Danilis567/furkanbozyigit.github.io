@@ -91,7 +91,50 @@
     p.style.opacity = "1";
   }
   document.body.appendChild(p);
-  if (g && g.ucus) document.body.appendChild(window.__ftbUcanYap(g.ucus));
+  var u = g && g.ucus ? document.body.appendChild(window.__ftbUcanYap(g.ucus)) : null;
+  if (!g) return;
+  // Geliş: sayfa hazır olur olmaz perde kalkar. Resimler beklenmez; kart görseli perde kalkarken yerine uçar.
+  var html = document.documentElement, geldi = false;
+  if (u) html.classList.add("ucuyor"); // büyük görsel, kopya yerine varana kadar gizli
+  var gel = function () {
+    if (geldi) return;
+    geldi = true;
+    var ana = u && document.getElementById("ana-gorsel");
+    var ac = p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out" });
+    p.style.opacity = "0";
+    ac.onfinish = function () { p.style.pointerEvents = ""; };
+    if (u && ana) uc(u, g.ucus, ana);
+    else if (u) { u.remove(); html.classList.remove("ucuyor"); }
+  };
+  // Hedefin yeri her karede yeniden okunur: sayfa o sırada oynasa da kopya doğru yere varır
+  var uc = function (u, b, ana) {
+    var ic = u.firstElementChild, img = ana.querySelector("img"), t0 = 0, SURE = 420;
+    var kose = parseFloat(getComputedStyle(ana).borderTopLeftRadius) || 0;
+    if (img) ic.style.backgroundPosition = getComputedStyle(img).objectPosition;
+    var yaz = function (n, r) { n.style.left = r[0] + "px"; n.style.top = r[1] + "px"; n.style.width = r[2] + "px"; n.style.height = r[3] + "px"; };
+    var kare = function (t) {
+      if (!u.isConnected) return;
+      t0 = t0 || t;
+      var x = Math.min(1, (t - t0) / SURE), e = 1 - Math.pow(1 - x, 3), h = ana.getBoundingClientRect();
+      var ara = function (a, z) { return a.map(function (n, i) { return n + (z[i] - n) * e; }); };
+      yaz(u, ara(b.kutu, [h.left, h.top, h.width, h.height]));
+      yaz(ic, ara(b.ic, [0, 0, h.width, h.height]));
+      u.style.borderRadius = 10 + (kose - 10) * e + "px";
+      if (x < 1) return requestAnimationFrame(kare);
+      html.classList.remove("ucuyor");
+      // Büyük resim daha inmediyse kart görseli onun yerinde arka plan olarak bekler; başlık ve düğmeler kopyanın altında kalmaz
+      if (img && !img.complete) {
+        ana.style.background = ic.style.backgroundImage + " " + ic.style.backgroundPosition + " / cover no-repeat";
+        img.addEventListener("load", function () { setTimeout(function () { ana.style.background = ""; }, 600); }, { once: true });
+      }
+      u.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" }).onfinish = function () { u.remove(); };
+    };
+    requestAnimationFrame(kare);
+  };
+  document.addEventListener("DOMContentLoaded", gel);
+  // İnternet yavaşsa betikleri de bekleme (İngilizce çeviri ve Caravania sahneleri betikle gelir, onlar bekler)
+  if (depo.oku("ftb-dil", true) !== "en" && document.body.dataset.sayfa !== "caravania")
+    setTimeout(function () { if (document.querySelector("main")) gel(); }, 400);
 })();
 </script>
 <nav class="menu" aria-label="Ana menü">
