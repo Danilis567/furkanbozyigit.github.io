@@ -3,6 +3,7 @@
 // Metinleri ya da eser listesini değiştirdikten sonra bu komutu tekrar çalıştır.
 // Yeni bir Türkçe yazının İngilizcesi assets/js/dil.js içindeki SOZLUK'e eklenir.
 
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -344,9 +345,13 @@ const ILK_BETIK = `<script>
 })();
 </script>`;
 
+// Tarayıcı stil ve betikleri 10 dakika saklar. Adrese dosyanın içeriğinden çıkan bir numara eklenir ki yeni sayfa eski stille açılmasın.
+// Bu yüzden assets/css ya da assets/js değişince bu dosya yeniden çalıştırılmalı.
+const surumlu = (yol) => `${yol}?v=${createHash("sha256").update(readFileSync(join(KOK, yol))).digest("hex").slice(0, 8)}`;
+
 function sayfa({ yol, baslik, aciklama, id, aktif, betikler = [], ust, govde }) {
   const kok = "../".repeat(yol.split("/").filter(Boolean).length);
-  const js = ["dil", "site", ...betikler].map((ad) => `<script src="${kok}assets/js/${ad}.js" defer></script>`).join("\n");
+  const js = ["dil", "site", ...betikler].map((ad) => `<script src="${kok}${surumlu(`assets/js/${ad}.js`)}" defer></script>`).join("\n");
   const html = `<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -364,7 +369,7 @@ function sayfa({ yol, baslik, aciklama, id, aktif, betikler = [], ust, govde }) 
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 ${ust ? `<meta name="theme-color" media="(max-width: 809px)" content="${ust}">\n` : ""}<meta name="theme-color" content="${id === "hakkimda" ? "#000000" : "#ffffff"}">
-<link rel="stylesheet" href="${kok}assets/css/site.css">
+<link rel="stylesheet" href="${kok}${surumlu("assets/css/site.css")}">
 ${js}
 </head>
 <body data-sayfa="${id}" data-kok="${kok}"${ust ? ` style="--ust:${ust}"` : ""}>
