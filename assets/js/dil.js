@@ -16,6 +16,8 @@
     "2D Oyun Çizimi & İllüstrasyonlar": "2D Game Art & Illustrations",
     "Anasayfa": "Home",
     "Portfolyo": "Portfolio",
+    "folyo": "folio",
+    "Derinlik için dokun": "Tap for depth",
     "2D Oyun Sanatı ve İllüstrasyon": "2D Game Art & Illustration",
     "© 2026 Furkan Taha Bozyiğit. Tüm hakları saklıdır.": "© 2026 Furkan Taha Bozyiğit. All rights reserved.",
     "Ben Furkan.": "I'm Furkan.",

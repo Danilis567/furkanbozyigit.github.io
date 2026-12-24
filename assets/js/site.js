@@ -298,7 +298,7 @@
     let sonY = scrollY;
     let kaydirGizle = false;
     let fareUstte = false;
-    const uygula = () => menu.classList.toggle("sakli", kaydirGizle && !fareUstte);
+    const uygula = () => menu.classList.toggle("sakli", kaydirGizle && !fareUstte && !menu.classList.contains("acik"));
     addEventListener(
       "scroll",
       () => {
@@ -318,6 +318,39 @@
     });
   }
 
+  /* ---------- Telefon menüsü: üç çizgiye basınca ekran sol üstten sağ alta bulanıklaşır, yazılar gelir ---------- */
+
+  const tamMenu = document.getElementById("tam-menu");
+  const menuDugmesi = document.querySelector(".menu__ac");
+  if (tamMenu && menuDugmesi) {
+    const menuyuAyarla = (acik) => {
+      if (acik === menu.classList.contains("acik")) return;
+      menu.classList.toggle("acik", acik);
+      tamMenu.classList.toggle("acik", acik);
+      tamMenu.inert = !acik;
+      menuDugmesi.setAttribute("aria-expanded", String(acik));
+      document.documentElement.style.overflow = acik ? "hidden" : "";
+    };
+    menuDugmesi.addEventListener("click", () => menuyuAyarla(!menu.classList.contains("acik")));
+    tamMenu.addEventListener("click", (e) => {
+      const a = e.target.closest("a");
+      // Bulunduğumuz sayfanın adı ya da boşluk: menü kapanır
+      if (a && a.getAttribute("aria-current") === "page") {
+        e.preventDefault();
+        menuyuAyarla(false);
+        scrollTo({ top: 0, behavior: azHareket ? "auto" : "smooth" });
+      } else if (!e.target.closest("a, button")) menuyuAyarla(false);
+    });
+    addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !menu.classList.contains("acik")) return;
+      menuyuAyarla(false);
+      menuDugmesi.focus();
+    });
+    // Geri tuşuyla dönünce ya da ekran genişleyince açık kalmasın
+    addEventListener("pageshow", (e) => e.persisted && menuyuAyarla(false));
+    matchMedia("(max-width: 809px)").addEventListener("change", () => menuyuAyarla(false));
+  }
+
   /* ---------- Fare parallax'ı ---------- */
 
   const katmanlar = [...document.querySelectorAll("[data-derinlik]")].map((el) => ({
@@ -332,10 +365,13 @@
   }));
   let nx = 0;
   let ny = 0;
+  let egimVar = false;
+  const telefon = matchMedia("(max-width: 809px)");
   if (!azHareket)
     addEventListener(
       "pointermove",
       (e) => {
+        if (egimVar && e.pointerType === "touch") return;
         nx = e.clientX / innerWidth - 0.5;
         ny = e.clientY / innerHeight - 0.5;
       },
@@ -352,8 +388,10 @@
       const y = scrollY;
       const s = Math.min(Math.max(y, 0), 0.6 * innerHeight);
       for (const k of katmanlar) {
-        const tx = -nx * k.d;
-        const ty = -ny * k.d * 0.6;
+        // Telefonda dev yazı kenardan kenara: yana az oynar ki harfler taşmasın, dikeyde geyikle (80) birlikte oynar ki arkasında kalsın
+        const dev = k.solma && telefon.matches;
+        const tx = -nx * (dev ? k.d * 0.35 : k.d);
+        const ty = -ny * (dev ? 80 : k.d) * 0.6;
         for (let i = 0; i < 2; i++) {
           const h = dt / 2;
           k.vx += ((-SERT * (k.x - tx) - SONUM * k.vx) / KUTLE) * h;
@@ -369,6 +407,67 @@
       requestAnimationFrame(kare);
     };
     requestAnimationFrame(kare);
+  }
+
+  /* ---------- Telefonda parallax: telefonu eğince katmanlar kayar ---------- */
+
+  // iPhone hareket sensörü için izin ister ve bunu ancak bir dokunuşta sorar: kapaktaki "Derinlik için dokun" düğmesi bunun için.
+  // İzin verilmezse katmanlar yalnızca kaydırdıkça hareket eder.
+  if (document.querySelector(".kapak") && !azHareket && window.DeviceOrientationEvent && matchMedia("(pointer: coarse)").matches) {
+    const EN_COK = 18; // bu kadar derece eğince katmanlar en uca gelir
+    const RAD = Math.PI / 180;
+    const sinirla = (v) => Math.max(-0.5, Math.min(0.5, v));
+    const fark = (a, b) => ((((a - b + 180) % 360) + 360) % 360) - 180;
+    let orta = null; // telefonun ilk tutuluşu; tutuş değişirse yavaşça yeni tutuşa kayar
+    const egildi = (e) => {
+      if (e.beta === null || e.gamma === null) return;
+      egimVar = true;
+      // Yer çekiminin ekrana göre yönü (telefon dik tutulunca gamma tek başına sıçrar)
+      const b = e.beta * RAD;
+      const g = e.gamma * RAD;
+      const sagX = Math.cos(b) * Math.sin(g);
+      const ustY = Math.sin(b);
+      const aci = (((screen.orientation && screen.orientation.angle) || 0) * Math.PI) / 180;
+      const x = sagX * Math.cos(aci) + ustY * Math.sin(aci);
+      const y = ustY * Math.cos(aci) - sagX * Math.sin(aci);
+      const yan = Math.asin(Math.max(-1, Math.min(1, x))) / RAD;
+      const on = Math.atan2(y, Math.cos(b) * Math.cos(g)) / RAD;
+      if (!orta || orta.aci !== aci) orta = { yan, on, aci };
+      orta.yan += (yan - orta.yan) * 0.004;
+      orta.on += fark(on, orta.on) * 0.004;
+      nx = sinirla((yan - orta.yan) / (2 * EN_COK));
+      ny = sinirla(fark(on, orta.on) / (2 * EN_COK));
+    };
+    const dinle = () => {
+      removeEventListener("deviceorientation", egildi);
+      addEventListener("deviceorientation", egildi);
+    };
+    const izinIste = DeviceOrientationEvent.requestPermission;
+    dinle(); // Android'de çoğu zaman izin gerekmez, bu yeterli
+    if (typeof izinIste === "function") {
+      const sor = () => izinIste.call(DeviceOrientationEvent);
+      const dugme = document.querySelector(".kapak__derinlik");
+      // Bu sekmede daha önce cevap verildiyse iPhone sormadan yanıtlar, verilmediyse hata döner ve düğme çıkar
+      sor().then(
+        (c) => c === "granted" && dinle(),
+        async () => {
+          if (!dugme || depo.oku("ftb-derinlik")) return;
+          await bekle(600);
+          if (egimVar) return; // izinsiz de çalışıyor, düğmeye gerek yok
+          dugme.hidden = false;
+          dugme.addEventListener("click", () => {
+            sor()
+              .then((c) => c === "granted" && dinle())
+              .catch(() => {})
+              .then(() => {
+                depo.yaz("ftb-derinlik", "1");
+                dugme.classList.add("gitti");
+                setTimeout(() => (dugme.hidden = true), 400);
+              });
+          });
+        }
+      );
+    }
   }
 
   /* ---------- Işık topları ---------- */
