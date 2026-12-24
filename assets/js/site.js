@@ -318,12 +318,12 @@
     });
   }
 
-  /* ---------- Telefon menüsü: üç çizgiye basınca ekran sol üstten sağ alta bulanıklaşır, yazılar gelir ---------- */
+  /* ---------- Telefon menüsü: üç çizgiye basınca ekran sağ üstten sol alta bulanıklaşır, yazılar gelir ---------- */
 
   const tamMenu = document.getElementById("tam-menu");
   const menuDugmesi = document.querySelector(".menu__ac");
   if (tamMenu && menuDugmesi) {
-    // Bulanıklık sol üstten sağ alta yayılarak açılır, kapanırken geri çekilir
+    // Bulanıklık sağ üstten sol alta yayılarak açılır, kapanırken geri çekilir
     const bulanik = tamMenu.querySelector(".tam-menu__bulanik");
     let ilerleme = 0;
     let kare = 0;

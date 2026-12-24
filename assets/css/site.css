@@ -1961,18 +1961,18 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     visibility: visible;
     transition: none;
   }
-  /* Bulanıklık sol üst köşeden sağ alt köşeye yayılır: maske ekranın üç katı büyük ve köşegen boyunca kayar */
+  /* Bulanıklık menü düğmesinin olduğu sağ üst köşeden sol alt köşeye yayılır */
   .tam-menu__bulanik {
     position: absolute;
     inset: -70px; /* bulanıklık ekranın kenarında kesilmesin */
     background: rgba(0, 0, 0, 0.72);
     -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(22px);
-    /* --p (0'dan 1'e) site.js'te değişir: ön çizgi sol üst köşeden sağ alt köşeye ilerler */
+    /* --p (0'dan 1'e) site.js'te değişir: ön çizgi sağ üst köşeden sol alt köşeye ilerler */
     --p: 0;
-    /* 135deg: ön çizgi tam 45 derece çapraz ilerler (uzun ekranda "to bottom right" neredeyse dikey görünüyordu) */
-    -webkit-mask-image: linear-gradient(135deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
-    mask-image: linear-gradient(135deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
+    /* 225deg: sağ üstten sol alta, tam 45 derece çapraz */
+    -webkit-mask-image: linear-gradient(225deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
+    mask-image: linear-gradient(225deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
   }
   body[data-sayfa="ana"] .tam-menu__bulanik {
     background: rgba(4, 16, 18, 0.45);
