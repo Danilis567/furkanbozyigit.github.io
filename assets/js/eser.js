@@ -1070,7 +1070,7 @@
 
   /* ---------- "Diğer işler" kapısı: sayfanın sonunda kaydırdıkça daire dolar, dolunca liste gelir ---------- */
 
-  const KAPI_MESAFE = 900; // daireyi doldurmak için gereken kaydırma (px)
+  const KAPI_MESAFE = 260; // daireyi doldurmak için gereken kaydırma (px)
   const kapi = document.getElementById("kapi");
   const daire = kapi.querySelector(".kapi__dolum");
   const okYolu = kapi.querySelector(".kapi__ok");
@@ -1121,13 +1121,22 @@
     }, 900);
   }
   doldur();
+  // daireye dokunmak/tıklamak da listeyi hemen açar
+  kapi.style.cursor = "pointer";
+  kapi.addEventListener("click", () => {
+    if (bitti) return;
+    bitti = true;
+    birikim = KAPI_MESAFE;
+    doldur();
+    setTimeout(kapiyiAc, 150);
+  });
   addEventListener("wheel", (e) => ekle(e.deltaY), { passive: true });
   addEventListener("touchstart", (e) => (sonDokunma = e.touches[0].clientY), { passive: true });
   addEventListener(
     "touchmove",
     (e) => {
       const y = e.touches[0].clientY;
-      ekle((sonDokunma - y) * 1.5);
+      ekle((sonDokunma - y) * 2.5);
       sonDokunma = y;
     },
     { passive: true }
