@@ -192,7 +192,7 @@
     if (!ucan) return perdeAc();
     const gorsel = document.querySelector("#ana-gorsel img");
     const basla = Date.now();
-    while (gorsel && !gorsel.complete && Date.now() - basla < 1500) await bekle(40);
+    while (gorsel && !gorsel.complete && Date.now() - basla < 500) await bekle(30); // uçan kopya zaten görünüyor, büyük resmi fazla bekleme
     if (!gorsel) {
       ucan.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
       await perdeAc();
@@ -202,15 +202,15 @@
     const ana = document.getElementById("ana-gorsel");
     let son = "";
     let durgun = 0;
-    for (let i = 0; i < 60 && durgun < 4; i++) {
+    for (let i = 0; i < 40 && durgun < 2; i++) {
       const r = ana.getBoundingClientRect();
       const imza = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 2)).join();
       durgun = imza === son ? durgun + 1 : 0;
       son = imza;
-      await bekle(40);
+      await bekle(30);
     }
     const h = ana.getBoundingClientRect();
-    const secenek = { duration: 750, easing: "cubic-bezier(.65,0,.2,1)", fill: "forwards" };
+    const secenek = { duration: 600, easing: "cubic-bezier(.65,0,.2,1)", fill: "forwards" };
     const px = (o) => ({ left: o.left + "px", top: o.top + "px", width: o.width + "px", height: o.height + "px" });
     const kapak = getComputedStyle(gorsel); // telefonda kapak dik kırpılır, odağı ortada olmayabilir
     ucan.firstElementChild.animate(
@@ -218,8 +218,8 @@
       secenek
     );
     await ucan.animate([{}, { ...px(h), borderRadius: getComputedStyle(ana).borderRadius }], secenek).finished;
-    await perdeAc();
-    await ucan.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).finished;
+    perdeAc();
+    await ucan.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: 150, fill: "forwards" }).finished;
     ucan.remove();
   }
 
@@ -282,7 +282,7 @@
     };
     document.body.appendChild(window.__ftbUcanYap(ucus));
     kaydet({ renk: "#fff", ucus });
-    perdeKapat("#fff", 300).then(() => depo.git(url.href));
+    perdeKapat("#fff", 200).then(() => depo.git(url.href));
   }
 
   // Geri tuşuyla dönünce (tarayıcı önbelleği) perde ve kopya ekranda kalmasın

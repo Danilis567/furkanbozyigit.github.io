@@ -152,9 +152,10 @@ const sayfaBaglantilari = (kok, aktif, sira, sinif) =>
     .map(([id, ad, yol]) => `<a class="${sinif}" href="${kok}${yol}index.html"${id === aktif ? ' aria-current="page"' : ""}>${ad}</a>`)
     .join("");
 
-function menu(kok, aktif) {
+// ana: ana sayfada mıyız (isim orada bağlantı değildir; eser sayfalarında da ana sayfaya götürür)
+function menu(kok, aktif, ana) {
   return `<nav class="menu" aria-label="Ana menü">
-  ${aktif ? `<a class="menu__logo" href="${kok}index.html">${ISIM}</a>` : `<span class="menu__logo">${ISIM}</span>`}
+  ${!ana ? `<a class="menu__logo" href="${kok}index.html">${ISIM}</a>` : `<span class="menu__logo">${ISIM}</span>`}
   <div class="menu__sag">
     ${aktif ? `<a class="menu__baglanti" href="${kok}index.html">Anasayfa</a>` : ""}
     ${sayfaBaglantilari(kok, aktif, ["galeri", "mikatia", "caravania", "hakkimda"], "menu__baglanti")}
@@ -163,15 +164,15 @@ function menu(kok, aktif) {
     <button class="menu__ac" type="button" aria-label="Menü" aria-expanded="false" aria-controls="tam-menu"><span></span><span></span><span></span></button>
   </div>
 </nav>
-${tamMenu(kok, aktif)}`;
+${tamMenu(kok, aktif, ana)}`;
 }
 
 // Telefonda üç çizgiye basınca açılan tam ekran menü (bilgisayarda görünmez)
-function tamMenu(kok, aktif) {
+function tamMenu(kok, aktif, ana) {
   return `<div class="tam-menu" id="tam-menu" inert>
   <div class="tam-menu__bulanik"></div>
   <nav class="tam-menu__liste" aria-label="Tam ekran menü">
-    <a class="tam-menu__baglanti" href="${kok}index.html"${aktif ? "" : ' aria-current="page"'}>Anasayfa</a>
+    <a class="tam-menu__baglanti" href="${kok}index.html"${ana ? ' aria-current="page"' : ""}>Anasayfa</a>
     ${sayfaBaglantilari(kok, aktif, ["galeri", "mikatia", "caravania", "hakkimda"], "tam-menu__baglanti")}
   </nav>
   <div class="tam-menu__alt">
@@ -301,7 +302,7 @@ ${js}
 </head>
 <body data-sayfa="${id}" data-kok="${kok}"${ust ? ` style="--ust:${ust}"` : ""}>
 ${ILK_BETIK}
-${menu(kok, aktif)}
+${menu(kok, aktif, id === "ana")}
 <main>
 ${govde(kok).trim()}
 </main>
