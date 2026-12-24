@@ -438,8 +438,20 @@
     const kapakKirpma = kapaktan ? getComputedStyle(anaImg).objectPosition : "";
     const KARE_EGRI = "cubic-bezier(0.22, 1, 0.36, 1)";
     const boyutlar = parcalar.map((d) => ({ w: d.offsetWidth, h: d.offsetHeight }));
-    const kare = (i, kapakta) =>
-      kapakta
+    // durum: "kapak" = tam ekran kapak, "duz" = birlikte küçülmüş tek resim, "yigin" = ayrışmış eğik yığın
+    const kare = (i, durum) =>
+      durum === "duz"
+        ? {
+            left: perde.clientWidth / 2 + "px",
+            top: perde.clientHeight / 2 - 60 + "px",
+            width: boyutlar[i].w + "px",
+            height: boyutlar[i].h + "px",
+            transform: yiginDonusumu(i, false),
+            borderRadius: "6px",
+            backgroundColor: "rgba(130, 165, 180, 0)",
+            boxShadow: "0 0 0 0 rgba(255, 255, 255, 0)",
+          }
+        : durum === "kapak"
         ? {
             left: kutuR.left + kutuR.width / 2 + "px",
             top: kutuR.top + kutuR.height / 2 + "px",
@@ -464,11 +476,13 @@
     // kapaktan/kapağa giden hareket; ters: yığından kapağa
     const yuru = (ters, gecik) => {
       hareketli = true;
-      const secenek = (i) => ({ duration: sure, delay: gecik + (ters ? (n - 1 - i) : i) * 60, easing: KARE_EGRI, fill: "both" });
+      // önce bütün resim birlikte küçülür (tek resim gibi), sonra katmanlar birbirinden ayrışır
+      const secenek = { duration: sure * 1.7, delay: gecik, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "both" };
+      const ORTA = 0.45;
+      const yonlu = (a, b, c) => (ters ? [{ ...c, offset: 0 }, { ...b, offset: 1 - ORTA }, { ...a, offset: 1 }] : [{ ...a, offset: 0 }, { ...b, offset: ORTA }, { ...c, offset: 1 }]);
       const tamam = parcalar.map((d, i) => {
-        const yonlu = (a, b) => (ters ? [b, a] : [a, b]);
-        d.firstChild.animate(yonlu({ objectPosition: kapakKirpma }, { objectPosition: "50% 50%" }), secenek(i));
-        return d.animate(yonlu(kare(i, true), kare(i, false)), secenek(i)).finished;
+        d.firstChild.animate(yonlu({ objectPosition: kapakKirpma }, { objectPosition: "50% 50%" }, { objectPosition: "50% 50%" }), secenek);
+        return d.animate(yonlu(kare(i, "kapak"), kare(i, "duz"), kare(i, "yigin")), secenek).finished;
       });
       return Promise.all(tamam).then(() => (hareketli = false));
     };
@@ -490,10 +504,9 @@
         if (!kapaniyor && !beyaz) perde.dataset.cubuk = "#0b1214";
         cubuk();
       }, 450);
-      const gecik = 140;
-      zemin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: sure * 0.8, delay: gecik, fill: "backwards" });
-      solgunluk(golge, false, gecik, sure * 0.6).finished.then(() => golge.remove());
-      [yazi, kapatma].forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: gecik + sure * 0.55, fill: "backwards" }));
+      const gecik = 60;
+      solgunluk(golge, false, gecik, sure * 0.35).finished.then(() => golge.remove());
+      [yazi, kapatma].forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: gecik + sure * 1.2, fill: "backwards" }));
       yuru(false, gecik).then(() => {
         parcalar.forEach((d) => {
           d.getAnimations().forEach((a) => a.cancel());
@@ -539,13 +552,12 @@
         perde.classList.add("kapaniyor");
         delete perde.dataset.cubuk;
         cubuk();
-        zemin.animate([{ opacity: 1 }, { opacity: 0 }], { duration: sure * 0.8, delay: sure * 0.2, fill: "both" });
         [yazi, kapatma].forEach((x) => x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "both" }));
         if (golge.isConnected) golge.remove();
         const g2 = el("div", { left: kutuR.left + "px", top: kutuR.top + "px", width: kutuR.width + "px", height: kutuR.height + "px" }, perde);
         g2.className = "yigin__golge";
         g2.style.setProperty("--eser-ust", getComputedStyle(anaKutu).getPropertyValue("--eser-ust"));
-        solgunluk(g2, true, sure * 0.5, sure * 0.5);
+        solgunluk(g2, true, sure * 1.35, sure * 0.35);
         yuru(true, 0).then(bitir);
         return;
       }
