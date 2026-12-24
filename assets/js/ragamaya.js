@@ -139,6 +139,45 @@
 .rg-ucurucu{width:100%;max-width:360px;margin:0 auto!important}
 }
 @container (max-width:479px){.rg-seviyeler{grid-template-columns:repeat(4,1fr)}}
+
+/* Yapım aşamaları: yana kaydırılan kartlar */
+.rg-asamalar{display:grid;gap:16px;min-width:0}
+.rg-asama-ust{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rg-oklar{display:flex;align-items:center;gap:10px;font:400 14px 'Space Grotesk',sans-serif;color:#6f6f6a}
+.rg-ok{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #E6E6E4;border-radius:50%;background:#fff;color:#000;cursor:pointer;transition:border-color .2s,opacity .2s}
+.rg-ok:hover{border-color:#000}
+.rg-ok[disabled]{opacity:.3;cursor:default;border-color:#E6E6E4}
+.rg-iz{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}
+.rg-iz::-webkit-scrollbar{display:none}
+.rg-iz.surukle{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.rg-iz.surukle .rg-gor{cursor:grabbing}
+.rg-asama{flex:0 0 auto;width:min(460px,78%);scroll-snap-align:start}
+.rg-noktalar{display:flex;gap:6px;justify-content:center}
+.rg-noktalar button{width:7px;height:7px;padding:0;border:0;border-radius:7px;background:#c9c9c4;cursor:pointer;transition:width .3s,background-color .3s}
+.rg-noktalar button[aria-current=true]{width:24px;background:#111}
+@media (max-width:809px){
+.rg-asamalar{margin:0 -20px}
+.rg-asama-ust{padding:0 20px}
+.rg-ok{display:none}
+.rg-iz{padding:0 20px;scroll-padding:0 20px}
+.rg-asama{width:80vw;max-width:360px}
+.rg-asama .rg-gor{aspect-ratio:3 / 4!important}
+.rg-asama .rg-gor img{object-position:64% 50%}
+}
+
+/* Büyük önizleme */
+.rg-dialog{position:fixed;inset:0;z-index:2000;box-sizing:border-box;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:40px;cursor:zoom-out;touch-action:pan-y}
+.rg-onizleme img{display:block;max-width:calc(100vw - 80px);max-height:calc(100vh - 80px)}
+.rg-dok{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(20,26,28,.6);color:#fff;cursor:pointer;transition:background-color .2s,transform .2s}
+.rg-dok:hover{background:rgba(20,26,28,.9);transform:scale(1.06)}
+.rg-dok.sol{left:16px}.rg-dok.sag{right:16px}
+.rg-dsay{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font:400 14px 'Space Grotesk',sans-serif;color:rgba(255,255,255,.75);pointer-events:none}
+@media (max-width:809px){
+.rg-dialog{padding:12px}
+.rg-onizleme img{max-width:calc(100vw - 24px);max-height:calc(100svh - 120px)}
+.rg-dok{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));margin-top:0;width:44px;height:44px}
+.rg-dok.sol{left:calc(50% - 92px)}.rg-dok.sag{right:calc(50% - 92px)}
+}
 @media (prefers-reduced-motion:reduce){
 .rg-onizleme,.rg-ucurucu,.rg-katman,.rg-don{animation:none}
 .rg-par{transition:none}
@@ -238,8 +277,92 @@
       oge("img", {
         src: url,
         alt: "",
-        style: { display: "block", maxWidth: "calc(100vw - 80px)", maxHeight: "calc(100vh - 80px)" },
       }),
+    );
+  }
+  // Ok simgesi: yon -1 sol, 1 sağ
+  const ok = (yon) =>
+    oge(
+      "svg",
+      { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+      oge("path", { d: yon < 0 ? "m14.5 5-7 7 7 7" : "m9.5 5 7 7-7 7" }),
+    );
+  // Yapım aşamaları: yana kaydırılan kartlar. Fareyle sürüklenir, okla ya da noktayla gezilir; kart tıklanınca büyük önizleme açılır
+  function Asamalar({ kart }) {
+    const iz = useRef(null);
+    const [no, setNo] = useState(0);
+    const adim = () => iz.current.firstElementChild.offsetWidth + 12;
+    const git = (n) => iz.current.scrollTo({ left: n * adim(), behavior: azHareket() ? "auto" : "smooth" });
+    useEffect(() => {
+      const k = iz.current;
+      const bak = () => {
+        const son = k.scrollLeft >= k.scrollWidth - k.clientWidth - 2; // sona gelince son kart seçili sayılır
+        setNo(son ? ASAMALAR.length - 1 : Math.round(k.scrollLeft / adim()));
+      };
+      let tut = null,
+        sonSurukle = 0;
+      const bas = (e) => {
+        if (e.pointerType === "mouse" && e.button === 0) tut = { x: e.clientX, sol: k.scrollLeft, surukleniyor: false };
+      };
+      const gez = (e) => {
+        if (!tut) return;
+        const dx = e.clientX - tut.x;
+        if (!tut.surukleniyor && Math.abs(dx) > 6) {
+          tut.surukleniyor = true;
+          k.classList.add("surukle");
+        }
+        if (tut.surukleniyor) k.scrollLeft = tut.sol - dx;
+      };
+      const birak = () => {
+        if (!tut) return;
+        if (tut.surukleniyor) sonSurukle = Date.now();
+        tut = null;
+        k.classList.remove("surukle"); // kaydırma tutunca en yakın karta oturur
+      };
+      // Sürüklemenin sonunda fare kalkınca gelen tıklama önizlemeyi açmasın
+      const engelle = (e) => {
+        if (Date.now() - sonSurukle < 200) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      };
+      const dragYok = (e) => e.preventDefault(); // tarayıcının kendi resim sürüklemesi fareyle kaydırmayı bozmasın
+      k.addEventListener("dragstart", dragYok);
+      k.addEventListener("scroll", bak, { passive: true });
+      k.addEventListener("pointerdown", bas);
+      k.addEventListener("click", engelle, true);
+      addEventListener("pointermove", gez);
+      addEventListener("pointerup", birak);
+      return () => {
+        k.removeEventListener("scroll", bak);
+        k.removeEventListener("dragstart", dragYok);
+        k.removeEventListener("pointerdown", bas);
+        k.removeEventListener("click", engelle, true);
+        removeEventListener("pointermove", gez);
+        removeEventListener("pointerup", birak);
+      };
+    }, []);
+    const dugme = (yon, ad) =>
+      oge("button", { type: "button", className: "rg-ok", "aria-label": ad, disabled: yon < 0 ? no === 0 : no === ASAMALAR.length - 1, onClick: () => git(no + yon) }, ok(yon));
+    return oge(
+      "div",
+      { className: "rg-asamalar" },
+      oge(
+        "div",
+        { className: "rg-asama-ust" },
+        oge(Baslik, null, "Yapım aşamaları"),
+        oge("div", { className: "rg-oklar" }, dugme(-1, "Önceki aşama"), oge("span", null, no + 1 + " / " + ASAMALAR.length), dugme(1, "Sonraki aşama")),
+      ),
+      oge(
+        "div",
+        { className: "rg-iz", ref: iz },
+        ASAMALAR.map((u, i) => oge("div", { className: "rg-asama", key: u }, kart(u, i + 1 + ". aşama", "16 / 9", i + 1 + ". aşama"))),
+      ),
+      oge(
+        "div",
+        { className: "rg-noktalar" },
+        ASAMALAR.map((_, i) => oge("button", { key: i, type: "button", "aria-label": i + 1 + ". aşama", "aria-current": i === no, onClick: () => git(i) })),
+      ),
     );
   }
   function RagamayaEkrani() {
@@ -256,6 +379,9 @@
       setTimeout(() => setAcilis("bitti"), 3400);
     }; // Büyük önizleme penceresinde açık olan görsel
     const [buyuk, setBuyuk] = useState(null);
+    const gec = (y) => setBuyuk((u) => ASAMALAR[(ASAMALAR.indexOf(u) + y + ASAMALAR.length) % ASAMALAR.length]);
+    const sira = buyuk ? ASAMALAR.indexOf(buyuk) : -1;
+    const dk = useRef(null); // önizlemede parmakla sağa sola kaydırınca aşama değişir
     const telefonSahnesi = useRef(null);
     useEffect(() => window.FTB.ragamayaTelefon(telefonSahnesi.current), []); // telefonda bu sahne görünür (ragamaya-telefon.js)
     useEffect(() => {
@@ -264,7 +390,10 @@
     }, []);
     useEffect(() => {
       if (!buyuk) return;
-      const tus = (e) => e.key === "Escape" && setBuyuk(null);
+      const tus = (e) => {
+        if (e.key === "Escape") setBuyuk(null);
+        else if (ASAMALAR.indexOf(buyuk) !== -1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) gec(e.key === "ArrowLeft" ? -1 : 1);
+      };
       window.addEventListener("keydown", tus);
       return () => window.removeEventListener("keydown", tus);
     }, [buyuk]);
@@ -291,6 +420,7 @@
           src: url,
           alt: alt,
           loading: "lazy",
+          draggable: false,
           style: { width: "100%", height: "100%", objectFit: "cover", display: "block" },
         }),
         etiket &&
@@ -323,6 +453,7 @@
           src: url,
           alt: alt,
           loading: "lazy",
+          draggable: false,
           style: { width: "100%", height: "100%", objectFit: "cover", display: "block" },
         }),
       );
@@ -335,14 +466,7 @@
       oge(
         Bolum,
         null,
-        oge(Baslik, null, "Yapım aşamaları"),
-        oge(
-          "div",
-          {
-            style: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 },
-          },
-          ASAMALAR.map((u, i) => ortam(u, i + 1 + ". aşama", "16 / 9", i + 1 + ". aşama")),
-        ),
+        oge(Asamalar, { kart: ortam }),
       ),
       oge(
         Bolum,
@@ -537,26 +661,30 @@
           oge(
             "div",
             {
+              className: "rg-dialog",
               role: "dialog",
               "aria-modal": "true",
               "aria-label": "Büyük önizleme",
               onClick: () => setBuyuk(null),
-              style: {
-                position: "fixed",
-                inset: 0,
-                zIndex: 2e3,
-                boxSizing: "border-box",
-                background: "rgba(0,0,0,0.8)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: 40,
-                cursor: "zoom-out",
+              onTouchStart: (e) => {
+                dk.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+              },
+              onTouchEnd: (e) => {
+                const t = e.changedTouches[0],
+                  d = dk.current;
+                if (d && sira !== -1 && Math.abs(t.clientX - d.x) > 60 && Math.abs(t.clientY - d.y) < 70) gec(t.clientX < d.x ? 1 : -1);
+                dk.current = null;
               },
             },
             oge(Onizleme, {
               url: buyuk,
+              key: buyuk,
             }),
+            sira !== -1 &&
+              oge("button", { type: "button", className: "rg-dok sol", "aria-label": "Önceki aşama", onClick: (e) => (e.stopPropagation(), gec(-1)) }, ok(-1)),
+            sira !== -1 &&
+              oge("button", { type: "button", className: "rg-dok sag", "aria-label": "Sonraki aşama", onClick: (e) => (e.stopPropagation(), gec(1)) }, ok(1)),
+            sira !== -1 && oge("div", { className: "rg-dsay" }, sira + 1 + " / " + ASAMALAR.length),
           ),
           document.body,
         ),

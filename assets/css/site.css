@@ -2550,6 +2550,29 @@ body,
   background: #fff;
 }
 
+/* Kapaktan açılan katmanlar: perde saydam başlar, zemin sonradan belirir */
+.yigin.kapaktan {
+  background: transparent;
+  opacity: 1;
+  transition: none;
+}
+
+.yigin__zemin {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #0b1214;
+}
+
+.yigin__golge {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--eser-ust), transparent 90px),
+    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3) 11%, transparent 24%, transparent 48%, rgba(0, 0, 0, 0.78));
+}
+
 .yigin__yazi {
   position: absolute;
   left: 20px;
