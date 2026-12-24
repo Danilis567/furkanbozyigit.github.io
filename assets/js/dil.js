@@ -43,7 +43,6 @@
 
     // Eser sayfaları
     "Tıkla ve önizle": "Click to preview",
-    "Büyütmek için dokun": "Tap to enlarge",
     "Katmanlar": "Layers",
     "Tek tek görmek için dokun": "Tap one to see it on its own",
     "1. katman": "Layer 1",

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const { azHareket, karartmaAc, karartmaKapat, perdeAcilisi, fareYeri, telefon, tamEkran, CARPI } = window.FTB;
+  const { azHareket, karartmaAc, karartmaKapat, perdeAcilisi, fareYeri, telefon, tamEkran, ikiParmak, CARPI } = window.FTB;
   const YUMUSAK = "cubic-bezier(0.22, 1, 0.36, 1)";
   const EGRI = "cubic-bezier(0.65, 0, 0.2, 1)";
   const anaKutu = document.getElementById("ana-gorsel");
@@ -58,7 +58,7 @@
       imlec();
     });
     kutu.addEventListener("click", (e) => {
-      if (telefon.matches) return tamEkran(img);
+      if (telefon.matches) return karart ? undefined : tamEkran(img); // kapak yalnızca iki parmakla büyür
       if (kutu.dataset.katmanAcik) return;
       kademe = (kademe + 1) % kademeler.length;
       uygula(e);
@@ -66,6 +66,7 @@
   }
 
   buyutec(anaKutu, [1, 1.6, 2.3], true);
+  document.querySelectorAll(".ana-gorsel, .yakin > div, .eski > div").forEach((kutu) => ikiParmak(kutu, kutu.querySelector("img")));
 
   // Yakın plan kareleri: ekrana gelince perde gibi açılır, içlerinde fareyle gezilir
   document.querySelectorAll(".yakin").forEach((dis) => {
@@ -404,7 +405,8 @@
       diz();
       setTimeout(() => parcalar.forEach((d) => (d.style.transitionDelay = "")), sure + 300);
     }, 260);
-    kapatma.focus({ preventScroll: true });
+    perde.tabIndex = -1;
+    perde.focus({ preventScroll: true });
 
     const kapat = () => {
       if (kapaniyor) return;

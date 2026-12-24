@@ -1068,7 +1068,6 @@ body[data-sayfa="ana"] .alt-bilgi {
 
 /* Yalnızca telefonda görünenler */
 .eser__kunye,
-.ana-gorsel__ipucu,
 .geri-ok svg,
 .geri-ok__yazi {
   display: none;
@@ -2319,6 +2318,11 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
 
 /* ---------- Telefon: eser sayfaları ---------- */
 
+.tam-ekran:focus,
+.yigin:focus {
+  outline: none;
+}
+
 /* Koyu zemin üstündeki yuvarlak kapatma düğmesi */
 .kapat-dugmesi {
   position: absolute;
@@ -2448,6 +2452,12 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     border-radius: 0;
     background: #0b1214;
   }
+  /* İki parmak sayfayı değil resmi büyütür (buyut.js) */
+  .ana-gorsel,
+  .yakin > div,
+  .eski > div {
+    touch-action: pan-y;
+  }
   .ana-gorsel > img {
     object-position: var(--odak, 50%) 50%;
   }
@@ -2543,20 +2553,6 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   }
   .palet__renk.secili span {
     opacity: 1;
-  }
-  .ana-gorsel__ipucu {
-    position: absolute;
-    right: 20px;
-    bottom: calc(46px + env(safe-area-inset-bottom, 0px));
-    z-index: 5;
-    display: block;
-    font: 400 14px/20px var(--f-metin);
-    color: rgba(255, 255, 255, 0.85);
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-  }
-  .ana-gorsel:has(.palet.acik) .ana-gorsel__ipucu {
-    opacity: 0;
   }
 
   /* Yakın planlar: biri büyük, ikisi yan yana */

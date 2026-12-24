@@ -1,5 +1,6 @@
 /* Telefonda tam ekran görsel: dokunulan resim bulunduğu yerden büyür. İki parmakla yakınlaşır, çift dokunuşla
-   yakınlaşıp uzaklaşır, tek parmakla gezilir, aşağı ya da yukarı çekince kapanır. Kullanım: FTB.tamEkran(img) */
+   yakınlaşıp uzaklaşır, tek parmakla gezilir, aşağı ya da yukarı çekince kapanır. Kullanım: FTB.tamEkran(img)
+   FTB.ikiParmak(kutu, img): sayfadaki resim, üstünde iki parmak açılınca aynı hareketle tam ekrana geçer */
 
 (function () {
   "use strict";
@@ -12,7 +13,8 @@
   let acik = false;
 
   FTB.telefon = telefon;
-  FTB.tamEkran = function (kaynak) {
+  // parmakla: resim olduğu yerde ve boyda başlar, hareketi ikiParmak sürdürür (geri verilen nesneyle)
+  FTB.tamEkran = function (kaynak, parmakla) {
     if (acik || !kaynak.naturalWidth) return;
     acik = true;
     const perde = document.createElement("div");
@@ -63,8 +65,8 @@
       y = py - ((py - y) * yeni) / s;
       s = yeni;
     };
-    // Sayfadaki resmin şu anki yeri ve kırpılmış hali
-    const kaynakHali = () => {
+    // Sayfadaki resmin şu anki yeri ve boyu, ekran ortasına göre
+    const kaynakYeri = () => {
       const r = kaynak.getBoundingClientRect();
       const k = Math.max(r.width / kaynak.naturalWidth, r.height / kaynak.naturalHeight);
       const gw = kaynak.naturalWidth * k,
@@ -72,9 +74,14 @@
       const [ox, oy] = getComputedStyle(kaynak).objectPosition.split(" ").map((n) => parseFloat(n) / 100);
       const sol = (gw - r.width) * ox,
         ust = (gh - r.height) * oy;
+      return { r, gw, gh, sol, ust, x: r.left - sol + gw / 2 - W / 2, y: r.top - ust + gh / 2 - H / 2, s: gw / w };
+    };
+    // Aynısı, kırpılmış haliyle (açılış ve kapanış hareketi için)
+    const kaynakHali = () => {
+      const { r, gw, gh, sol, ust, ...yeri } = kaynakYeri();
       const yuzde = (n, t) => Math.max(0, (n / t) * 100) + "%";
       return {
-        transform: `translate(${r.left - sol + gw / 2 - W / 2}px, ${r.top - ust + gh / 2 - H / 2}px) scale(${gw / w})`,
+        transform: `translate(${yeri.x}px, ${yeri.y}px) scale(${yeri.s})`,
         clipPath: `inset(${yuzde(ust, gh)} ${yuzde(gw - r.width - sol, gw)} ${yuzde(gh - r.height - ust, gh)} ${yuzde(sol, gw)})`,
       };
     };
@@ -83,11 +90,17 @@
     document.body.appendChild(perde);
     const eskiTasma = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    resim.animate([kaynakHali(), { transform: donusum(), clipPath: "inset(0% 0% 0% 0%)" }], { duration: SURE, easing: EGRI });
+    if (parmakla) {
+      const kirpik = kaynakHali().clipPath;
+      ({ x, y, s } = kaynakYeri());
+      ciz(false);
+      resim.animate([{ clipPath: kirpik }, { clipPath: "inset(0% 0% 0% 0%)" }], { duration: SURE * 0.6, easing: EGRI });
+    } else resim.animate([kaynakHali(), { transform: donusum(), clipPath: "inset(0% 0% 0% 0%)" }], { duration: SURE, easing: EGRI });
     zemin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SURE * 0.7 });
     kapatma.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SURE });
     kaynak.style.visibility = "hidden";
-    kapatma.focus({ preventScroll: true });
+    perde.tabIndex = -1;
+    perde.focus({ preventScroll: true });
 
     let kapaniyor = false;
     const kapat = () => {
@@ -118,6 +131,18 @@
     kapatma.addEventListener("click", kapat);
 
     /* Parmaklar */
+    // İki parmağın ortası ve arası değişince resim onlarla birlikte kayar ve büyür
+    const kistir = (once, yeni) => {
+      x += yeni.orta.x - once.orta.x;
+      y += yeni.orta.y - once.orta.y;
+      yakinlas(Math.max(0.7, Math.min(EN_COK, (s * yeni.ara) / once.ara)), yeni.orta.x, yeni.orta.y);
+      ciz(false);
+    };
+    const yerlesSon = () => {
+      if (s < 1.01) s = 1;
+      sinirla();
+      ciz(true);
+    };
     const parmaklar = new Map();
     const yer = (e) => ({ x: e.clientX - W / 2, y: e.clientY - H / 2 });
     let bas = null, // tek parmak: { x, y, zaman, gezdi }
@@ -145,11 +170,8 @@
       parmaklar.set(e.pointerId, simdi);
       if (parmaklar.size === 2) {
         const yeni = ikili();
-        x += yeni.orta.x - orta.x;
-        y += yeni.orta.y - orta.y;
-        yakinlas(Math.max(0.7, Math.min(EN_COK, (s * yeni.ara) / ara)), yeni.orta.x, yeni.orta.y);
+        kistir({ ara, orta }, yeni);
         ({ ara, orta } = yeni);
-        ciz(false);
       } else if (parmaklar.size === 1) {
         if (!bas.gezdi && Math.hypot(simdi.x - bas.x, simdi.y - bas.y) < 8) return;
         bas.gezdi = true;
@@ -181,6 +203,47 @@
     };
     perde.addEventListener("pointerup", birak);
     perde.addEventListener("pointercancel", birak);
+    return { kistir, bitir: yerlesSon };
+  };
+
+  FTB.ikiParmak = function (kutu, img) {
+    let pencere = null,
+      son = null;
+    const olcu = (t) => ({
+      ara: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1,
+      orta: { x: (t[0].clientX + t[1].clientX - innerWidth) / 2, y: (t[0].clientY + t[1].clientY - innerHeight) / 2 },
+    });
+    // Parmaklar kalkana kadar olaylar, üstü pencereyle örtülse de basıldıkları kutuya gelir
+    kutu.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!telefon.matches || e.touches.length !== 2 || e.target.closest("button")) return;
+        if (e.cancelable) e.preventDefault();
+        son = olcu(e.touches);
+        pencere = pencere || FTB.tamEkran(img, true);
+      },
+      { passive: false }
+    );
+    kutu.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!pencere) return;
+        if (e.cancelable) e.preventDefault();
+        if (e.touches.length < 2) return;
+        const yeni = olcu(e.touches);
+        pencere.kistir(son, yeni);
+        son = yeni;
+      },
+      { passive: false }
+    );
+    const birak = (e) => {
+      if (!pencere || e.touches.length) return;
+      pencere.bitir();
+      pencere = null;
+    };
+    kutu.addEventListener("touchend", birak);
+    kutu.addEventListener("touchcancel", birak);
+    kutu.addEventListener("gesturestart", (e) => telefon.matches && e.preventDefault()); // Safari sayfayı büyütmesin
   };
 
   FTB.CARPI =

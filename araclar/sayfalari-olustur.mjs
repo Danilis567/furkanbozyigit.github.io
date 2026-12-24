@@ -430,7 +430,6 @@ function eserSayfasi(kok, e) {
     : "";
   bolumler.push(`<div class="ana-gorsel" id="ana-gorsel" style="--odak:${e.odak}%">
       <img src="${g("kapak.jpg")}" alt="${k(e.alt)}" draggable="false">${e.yil ? `<span class="yil">${e.yil}</span>` : ""}${katmanlar}
-      <span class="ana-gorsel__ipucu">Büyütmek için dokun</span>
       <div class="palet" id="palet" data-renkler="${k(JSON.stringify(RENKLER[e.slug]))}"></div>
     </div>`);
 
