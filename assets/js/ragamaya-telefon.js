@@ -1,16 +1,16 @@
 /* Ragamaya karakter ekranının telefon hali: karakteri yana kaydırınca zırh, alttaki kutuda silahı yana kaydırınca
-   silah değişir; ikisi de sonsuz döner. Kutu tutma çizgisinden yukarı çekilince silahlar ızgara halinde açılır;
-   ızgarayı yukarı aşağı kaydırmak silah türünü değiştirir (soldaki dikey noktalar), o da sonsuz döner. */
+   silah değişir; ikisi de sonsuz döner. Kutunun altındaki dört yuvarlak silah türünü değiştirir. */
 
 (function () {
   "use strict";
 
   const U = document.body.dataset.kok + "assets/img/eserler/ragamaya-concept-art-workflow/";
+  // Ad, dosya, yuvarlak düğmedeki çizgi simge
   const TURLER = [
-    ["Asa", "asa"],
-    ["Balta", "balta"],
-    ["Gürz", "gurz"],
-    ["Mızrak", "mizrak"],
+    ["Asa", "asa", '<path d="M4 20 14.2 9.8"/><circle cx="17" cy="7" r="3.6"/>'],
+    ["Balta", "balta", '<path d="M5 20 17 5"/><path d="M12.6 10.5 8.4 7.2C9.8 4.2 12.6 2.8 15.4 3.2L17 5"/><path d="m12.6 10.5 3.8 3.1c2.6-1.7 3.6-4.6 2.8-7.3L17 5"/>'],
+    ["Gürz", "gurz", '<path d="M4 20 12.6 11.4"/><circle cx="15.5" cy="8.5" r="4"/><path d="M15.5 4.5V2.2M19.5 8.5h2.3M18.3 5.7 20 4M12.7 5.7 11 4M18.3 11.3 20 13"/>'],
+    ["Mızrak", "mizrak", '<path d="M4 20 14 10"/><path d="M12.4 8.4 20.5 3.5l-4.9 8.1Z"/>'],
   ];
   const KISILER = ["Baykuş Savaşçı", "Uçurucu 1", "Uçurucu 2"];
   const ZIRH = 4; // zırh sayısı
@@ -127,75 +127,42 @@
       sahne.dataset.kisi = i;
       kisi.forEach((d, k) => d.setAttribute("aria-pressed", String(k === i)));
       ucurucular.forEach((u, k) => u.classList.toggle("acik", k === i - 1));
-      if (i) cekmeceAyarla(false);
       cekmece.inert = i !== 0;
     };
 
     /* Silah kutusu */
     const cekmece = el("div", "rt__cekmece", sahne);
-    const bas = el("div", "rt__bas", cekmece);
-    const tutma = el("button", "rt__tutma", bas);
-    tutma.setAttribute("aria-label", "Bütün silahlar");
-    const yazi = el("div", "rt__yazi", bas);
+    const yazi = el("div", "rt__yazi", cekmece);
     const ad = el("strong", "", yazi),
       sayi = el("span", "", yazi);
     const silahlar = Array.from({ length: SILAH }, (_, i) => {
       const n = i % SEVIYE;
-      return parca(el("span", "rt__silah", bas), TURLER[(i / SEVIYE) | 0][1], 2000, 1600, (n % 4) * 500, (n >> 2) * 800, 500, 800);
+      return parca(el("span", "rt__silah", cekmece), TURLER[(i / SEVIYE) | 0][1], 2000, 1600, (n % 4) * 500, (n >> 2) * 800, 500, 800);
     });
-    const alt = el("div", "rt__alt", cekmece);
-    const turNoktalari = el("div", "rt__noktalar dikey", alt);
-    const turNoktasi = TURLER.map(([t], i) => {
-      const d = el("button", "", turNoktalari);
+    const turler = el("div", "rt__turler", cekmece);
+    turler.setAttribute("role", "group");
+    turler.setAttribute("aria-label", "Silah");
+    const turDugmesi = TURLER.map(([t, , simge], i) => {
+      const d = el("button", "", turler);
       d.setAttribute("aria-label", t);
-      d.addEventListener("click", () => silahKoy(i * SEVIYE + (secili % SEVIYE)));
+      d.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${simge}</svg>`;
+      d.addEventListener("click", () => turSec(i));
       return d;
     });
-    const pencere = el("div", "rt__pencere", alt);
-    const izgaralar = TURLER.map(([t, dosya], i) => {
-      const g = el("div", "rt__izgara", pencere);
-      g.setAttribute("role", "group");
-      g.setAttribute("aria-label", t);
-      for (let n = 0; n < SEVIYE; n++) {
-        const d = el("button", "", g);
-        d.setAttribute("aria-label", "Seviye " + (n + 1));
-        parca(el("span", "", d), dosya, 2000, 1600, (n % 4) * 500, (n >> 2) * 800 + 30, 500, 500);
-        d.addEventListener("click", () => silahKoy(i * SEVIYE + n));
-      }
-      return g;
-    });
     let secili = 0;
-    let turElle = false; // tür şeridini parmak mı çeviriyor
-    const turSeridi = serit(
-      TURLER.length,
-      (i, u) => {
-        const a = Math.abs(u);
-        izgaralar[i].style.transform = `translateY(${u * 100}%)`;
-        izgaralar[i].style.opacity = String(Math.max(0, 1 - a * 0.8));
-        izgaralar[i].style.visibility = a < 1 ? "visible" : "hidden";
-      },
-      (t) => turElle && silahKoy(t * SEVIYE + (secili % SEVIYE), true)
-    );
-    // Uzaktaki silaha kaymadan geçer, yenisi yerinde belirir
-    const silahKoy = (i, elle) => {
-      turElle = !!elle;
+    // Tür değişince seviye aynı kalır; yeni silah kaymadan, yerinde belirir
+    const turSec = (t) => {
+      const i = t * SEVIYE + (secili % SEVIYE);
       if (i === secili) return;
       silah.koy(i);
       if (!azHareket) silahlar[i].animate([{ opacity: 0, translate: "0 14px" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
     };
-    let tur = -1;
     const silahDegisti = (i) => {
       const t = (i / SEVIYE) | 0;
       secili = i;
-      if (t !== tur) {
-        tur = t;
-        ad.textContent = TURLER[t][0];
-        turNoktasi.forEach((d, k) => d.setAttribute("aria-pressed", String(k === t)));
-        izgaralar.forEach((g, k) => (g.inert = k !== t));
-        if (!turElle) turSeridi.sec(t);
-      }
+      ad.textContent = TURLER[t][0];
       sayi.textContent = (i % SEVIYE) + 1 + " / " + SEVIYE;
-      izgaralar[t].childNodes.forEach((d, n) => d.setAttribute("aria-pressed", String(n === i % SEVIYE)));
+      turDugmesi.forEach((d, k) => d.setAttribute("aria-pressed", String(k === t)));
     };
     const silah = serit(
       SILAH,
@@ -211,78 +178,43 @@
       silahDegisti
     );
 
-    /* Kutunun açılması: --acik 0 (yalnızca seçili silah) … 1 (bütün silahlar) */
-    let acik = false,
-      oran = 0;
-    const yol = () => cekmece.offsetHeight - bas.offsetHeight - parseFloat(getComputedStyle(cekmece).paddingBottom);
-    const oranYaz = (o) => {
-      oran = Math.max(0, Math.min(1, o));
-      sahne.style.setProperty("--acik", oran.toFixed(4));
-    };
-    const cekmeceAyarla = (v) => {
-      acik = v;
-      sahne.classList.remove("cekiliyor");
-      oranYaz(v ? 1 : 0);
-      tutma.setAttribute("aria-expanded", String(v));
-      alt.inert = !v;
-    };
-
-    /* Parmaklar: ilk harekette yön belli olur, yana ise şerit, dikey ise kutu (ya da sayfa) ya da ikinci şerit kayar */
-    function izle(alan, yan, dik) {
+    /* Parmak yana giderse şerit kayar, dikey giderse sayfa */
+    function izle(alan, s, adim) {
       let p = null;
       alan.addEventListener("pointerdown", (e) => {
         if (p || !e.isPrimary || sahne.dataset.kisi !== "0") return;
-        p = { id: e.pointerId, x: e.clientX, y: e.clientY, sonX: e.clientX, sonY: e.clientY, t: e.timeStamp, vx: 0, vy: 0, yon: "", konum: 0, oran };
+        p = { id: e.pointerId, x: e.clientX, y: e.clientY, son: e.clientX, t: e.timeStamp, hiz: 0, konum: null };
       });
       alan.addEventListener("pointermove", (e) => {
         if (!p || e.pointerId !== p.id) return;
         const dx = e.clientX - p.x,
           dy = e.clientY - p.y;
-        if (!p.yon) {
+        if (p.konum === null) {
           if (Math.hypot(dx, dy) < 7) return;
-          p.yon = Math.abs(dx) > Math.abs(dy) ? "yan" : "dik";
-          if (p.yon === "dik" && !dik) return (p = null);
-          p.s = p.yon === "yan" ? yan : dik;
+          if (Math.abs(dx) <= Math.abs(dy)) return (p = null);
           alan.setPointerCapture(e.pointerId);
-          if (p.s === "kutu") sahne.classList.add("cekiliyor");
-          else {
-            turElle = p.s.serit === turSeridi;
-            p.s.serit.tut();
-            p.konum = p.s.serit.konum();
-          }
+          s.tut();
+          p.konum = s.konum();
         }
-        const gecen = Math.max(1, e.timeStamp - p.t);
-        p.vx = p.vx * 0.4 + ((e.clientX - p.sonX) / gecen) * 0.6;
-        p.vy = p.vy * 0.4 + ((e.clientY - p.sonY) / gecen) * 0.6;
-        if (p.s !== "kutu") p.s.serit.cek(p.konum - (p.yon === "yan" ? dx : dy) / p.s.adim());
-        else {
-          const o = p.oran - dy / yol();
-          // Kutu zaten o yöndeki sonundaysa hareket sayfayı kaydırır
-          if ((o < 0 && p.oran === 0) || (o > 1 && p.oran === 1)) scrollBy({ top: p.sonY - e.clientY, behavior: "instant" });
-          oranYaz(o);
-        }
-        p.sonX = e.clientX;
-        p.sonY = e.clientY;
+        p.hiz = p.hiz * 0.4 + ((e.clientX - p.son) / Math.max(1, e.timeStamp - p.t)) * 0.6;
+        s.cek(p.konum - dx / adim());
+        p.son = e.clientX;
         p.t = e.timeStamp;
       });
       const birak = (e) => {
         if (!p || e.pointerId !== p.id) return;
-        const { yon, s, x, y, vx, vy, konum } = p;
-        const durdu = e.timeStamp - p.t > 90; // parmak bekleyip kalktıysa hız sayılmaz
+        const { x, hiz, konum, t } = p;
         p = null;
-        if (s && s !== "kutu") oturt(s.serit, yon === "yan" ? e.clientX - x : e.clientY - y, s.adim(), durdu ? 0 : yon === "yan" ? vx : vy, konum);
-        else if (s) cekmeceAyarla(!durdu && Math.abs(vy) > 0.35 ? vy < 0 : oran > 0.5);
-        if (yon) alan.addEventListener("click", (c) => (c.stopPropagation(), c.preventDefault()), { capture: true, once: true });
-        if (yon) setTimeout(() => alan.dispatchEvent(new Event("click")), 0); // tıklama gelmediyse engeli kaldırır
+        if (konum === null) return;
+        oturt(s, e.clientX - x, adim(), e.timeStamp - t > 90 ? 0 : hiz, konum); // parmak bekleyip kalktıysa hız sayılmaz
+        alan.addEventListener("click", (c) => (c.stopPropagation(), c.preventDefault()), { capture: true, once: true });
+        setTimeout(() => alan.dispatchEvent(new Event("click")), 0); // tıklama gelmediyse engeli kaldırır
       };
       alan.addEventListener("pointerup", birak);
       alan.addEventListener("pointercancel", birak);
     }
-    const silahYan = { serit: silah, adim: () => 140 };
-    izle(vitrin, { serit: zirh, adim: () => innerWidth * 0.72 * (1 - oran * 0.38) });
-    izle(bas, silahYan, "kutu");
-    izle(pencere, silahYan, { serit: turSeridi, adim: () => pencere.offsetHeight });
-    tutma.addEventListener("click", () => cekmeceAyarla(!acik));
+    izle(vitrin, zirh, () => innerWidth * 0.72);
+    izle(cekmece, silah, () => 140);
 
     /* Karakteri iki parmakla yakından inceleme; bırakınca yerine döner */
     let ara = 0;
@@ -320,10 +252,8 @@
 
     zirh.ciz();
     nokta[0].setAttribute("aria-pressed", "true");
-    turSeridi.ciz();
     silahDegisti(0);
     silah.ciz();
-    cekmeceAyarla(false);
     kisiSec(0);
   }
 

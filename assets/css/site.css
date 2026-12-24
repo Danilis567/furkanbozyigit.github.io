@@ -2608,8 +2608,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     margin: 0 -20px;
   }
   .rt {
-    --acik: 0;
-    --bas: 160px; /* silah kutusunun hep görünen kısmı */
+    --bas: 208px; /* silah kutusunun boyu */
     --boy: clamp(540px, 100vh, 820px);
     position: relative;
     height: var(--boy);
@@ -2654,7 +2653,6 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     width: 100%;
   }
 
-  /* Kutu açıldıkça karakter küçülüp yukarıda kalır */
   .rt__vitrin {
     position: absolute;
     inset: 0;
@@ -2678,10 +2676,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   }
   .rt__karakter {
     left: 50%;
-    translate: -50% calc(var(--acik) * -19%);
-    scale: calc(1 - var(--acik) * 0.38);
-    transform-origin: 50% 50%;
-    transition: scale 0.45s var(--yumusak), translate 0.45s var(--yumusak);
+    translate: -50% 0;
   }
   .rt__karakter,
   .rt__ucurucu {
@@ -2710,7 +2705,6 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     z-index: 3;
     display: flex;
     justify-content: center;
-    opacity: calc(1 - var(--acik) * 3);
     transition: opacity 0.3s ease;
   }
   .rt__noktalar button {
@@ -2736,17 +2730,13 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     right: 0;
     bottom: 0;
     z-index: 5;
-    padding-bottom: 20px;
     border-radius: 26px 26px 0 0;
     background: #fff;
     box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.08);
-    transform: translateY(calc((100% - var(--bas)) * (1 - var(--acik))));
+    height: var(--bas);
+    overflow: hidden;
+    touch-action: pan-y;
     transition: transform 0.45s var(--yumusak);
-  }
-  .rt.cekiliyor .rt__cekmece,
-  .rt.cekiliyor .rt__karakter,
-  .rt.cekiliyor .rt__noktalar {
-    transition: none;
   }
   .rt:not([data-kisi="0"]) .rt__cekmece {
     transform: translateY(110%);
@@ -2755,37 +2745,10 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     opacity: 0;
     pointer-events: none;
   }
-  .rt__bas {
-    position: relative;
-    height: var(--bas);
-    overflow: hidden;
-    border-radius: 26px 26px 0 0;
-    touch-action: none;
-  }
-  .rt__tutma {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    z-index: 3;
-    width: 120px;
-    height: 34px;
-    margin-left: -60px;
-  }
-  .rt__tutma::before {
-    content: "";
-    position: absolute;
-    top: 11px;
-    left: 50%;
-    width: 44px;
-    height: 5px;
-    margin-left: -22px;
-    border-radius: 5px;
-    background: #c9c9c4;
-  }
   .rt__yazi {
     position: absolute;
     left: 20px;
-    top: 58px;
+    top: 48px;
     z-index: 2;
     display: grid;
     gap: 6px;
@@ -2801,61 +2764,35 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   }
   .rt__silah {
     position: absolute;
-    top: 20px;
+    top: 12px;
     left: calc(56% - 42px);
     width: 84px;
     pointer-events: none;
   }
-  .rt__alt {
-    display: flex;
-    align-items: center;
-    padding-right: 20px;
-  }
-  .rt__noktalar.dikey {
-    position: static;
-    flex-direction: column;
-    opacity: 1;
-  }
-  .rt__noktalar.dikey button {
-    padding: 5px 20px;
-  }
-  .rt__noktalar.dikey button::before {
-    transition: height 0.3s var(--yumusak), background-color 0.3s ease;
-  }
-  .rt__noktalar.dikey button[aria-pressed="true"]::before {
-    width: 7px;
-    height: 24px;
-  }
-  .rt__pencere {
-    position: relative;
-    flex: 1;
-    aspect-ratio: 2 / 1.03;
-    max-width: 420px; /* yan tutulan telefonda kutu fazla uzamasın */
-    overflow: hidden;
-    touch-action: none;
-  }
-  .rt__izgara {
+  .rt__turler {
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    pointer-events: none;
+  }
+  .rt__turler button {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    align-content: center;
-    gap: 10px;
-    padding: 2px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #f0f0ed;
+    color: #77776f;
+    pointer-events: auto;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
-  .rt__izgara button {
-    border: 1px solid #e6e6e4;
-    border-radius: 12px;
-    background: #fff;
-    overflow: hidden;
-    transition: box-shadow 0.2s ease;
-  }
-  .rt__izgara button[aria-pressed="true"] {
-    border-color: #111;
-    box-shadow: 0 0 0 1px #111;
-  }
-  .rt__izgara span {
-    display: block;
-    width: 100%;
+  .rt__turler button[aria-pressed="true"] {
+    background: #111;
+    color: #fff;
   }
 }
