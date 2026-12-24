@@ -2592,3 +2592,270 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     display: none;
   }
 }
+
+/* ---------- Telefon: Ragamaya karakter ekranı (ragamaya-telefon.js) ---------- */
+
+.rg-telefon {
+  display: none;
+}
+
+@media (max-width: 809px) {
+  #ragamaya-ekrani .rg-kap {
+    display: none;
+  }
+  .rg-telefon {
+    display: block;
+    margin: 0 -20px;
+  }
+  .rt {
+    --acik: 0;
+    --bas: 160px; /* silah kutusunun hep görünen kısmı */
+    --boy: clamp(540px, 100vh, 820px);
+    position: relative;
+    height: var(--boy);
+    overflow: hidden;
+    background: #f5f5f3;
+    color: #111;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  @supports (height: 100svh) {
+    .rt {
+      --boy: clamp(540px, 100svh, 820px);
+    }
+  }
+  .rt__kisiler {
+    position: absolute;
+    top: 68px; /* sitenin üst menüsünün altında */
+    left: 0;
+    right: 0;
+    z-index: 4;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .rt__kisiler button {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px #e2e2de;
+    overflow: hidden;
+    pointer-events: auto;
+    transition: box-shadow 0.25s ease;
+  }
+  .rt__kisiler button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px #111;
+  }
+  .rt__kisiler span {
+    display: block;
+    width: 100%;
+  }
+
+  /* Kutu açıldıkça karakter küçülüp yukarıda kalır */
+  .rt__vitrin {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+  }
+  .rt__tasiyici {
+    position: absolute;
+    top: 128px;
+    left: 0;
+    right: 0;
+    height: calc(var(--boy) - 128px - var(--bas) - 44px);
+    transition: transform 0.4s var(--yumusak);
+  }
+  .rt__karakter,
+  .rt__ucurucu {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    max-width: none;
+    will-change: transform;
+  }
+  .rt__karakter {
+    left: 50%;
+    translate: -50% calc(var(--acik) * -19%);
+    scale: calc(1 - var(--acik) * 0.38);
+    transform-origin: 50% 50%;
+    transition: scale 0.45s var(--yumusak), translate 0.45s var(--yumusak);
+  }
+  .rt__karakter,
+  .rt__ucurucu {
+    pointer-events: none;
+  }
+  .rt__ucurucu {
+    left: 50%;
+    height: 112%;
+    translate: -50% 0;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.4s ease, transform 0.5s var(--yumusak);
+  }
+  .rt__ucurucu.acik {
+    opacity: 1;
+    transform: none;
+  }
+  .rt:not([data-kisi="0"]) .rt__karakter {
+    opacity: 0 !important;
+  }
+  .rt__noktalar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--bas) + 2px);
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    opacity: calc(1 - var(--acik) * 3);
+    transition: opacity 0.3s ease;
+  }
+  .rt__noktalar button {
+    padding: 16px 4px;
+  }
+  .rt__noktalar button::before {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 7px;
+    background: #bdbdb7;
+    transition: width 0.3s var(--yumusak), background-color 0.3s ease;
+  }
+  .rt__noktalar button[aria-pressed="true"]::before {
+    width: 24px;
+    background: #111;
+  }
+
+  .rt__cekmece {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    padding-bottom: 20px;
+    border-radius: 26px 26px 0 0;
+    background: #fff;
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.08);
+    transform: translateY(calc((100% - var(--bas)) * (1 - var(--acik))));
+    transition: transform 0.45s var(--yumusak);
+  }
+  .rt.cekiliyor .rt__cekmece,
+  .rt.cekiliyor .rt__karakter,
+  .rt.cekiliyor .rt__noktalar {
+    transition: none;
+  }
+  .rt:not([data-kisi="0"]) .rt__cekmece {
+    transform: translateY(110%);
+  }
+  .rt:not([data-kisi="0"]) .rt__noktalar {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rt__bas {
+    position: relative;
+    height: var(--bas);
+    overflow: hidden;
+    border-radius: 26px 26px 0 0;
+    touch-action: none;
+  }
+  .rt__tutma {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 3;
+    width: 120px;
+    height: 34px;
+    margin-left: -60px;
+  }
+  .rt__tutma::before {
+    content: "";
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    width: 44px;
+    height: 5px;
+    margin-left: -22px;
+    border-radius: 5px;
+    background: #c9c9c4;
+  }
+  .rt__yazi {
+    position: absolute;
+    left: 20px;
+    top: 58px;
+    z-index: 2;
+    display: grid;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .rt__yazi strong {
+    font: 800 24px/1.1 var(--f-baslik);
+    letter-spacing: -0.02em;
+  }
+  .rt__yazi span {
+    font: 400 14px/1.2 var(--f-metin);
+    color: #6f6f6a;
+  }
+  .rt__silah {
+    position: absolute;
+    top: 20px;
+    left: calc(56% - 42px);
+    width: 84px;
+    pointer-events: none;
+  }
+  .rt__alt {
+    display: flex;
+    align-items: center;
+    padding-right: 20px;
+  }
+  .rt__noktalar.dikey {
+    position: static;
+    flex-direction: column;
+    opacity: 1;
+  }
+  .rt__noktalar.dikey button {
+    padding: 5px 20px;
+  }
+  .rt__noktalar.dikey button::before {
+    transition: height 0.3s var(--yumusak), background-color 0.3s ease;
+  }
+  .rt__noktalar.dikey button[aria-pressed="true"]::before {
+    width: 7px;
+    height: 24px;
+  }
+  .rt__pencere {
+    position: relative;
+    flex: 1;
+    aspect-ratio: 2 / 1.03;
+    max-width: 420px; /* yan tutulan telefonda kutu fazla uzamasın */
+    overflow: hidden;
+    touch-action: none;
+  }
+  .rt__izgara {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-content: center;
+    gap: 10px;
+    padding: 2px;
+  }
+  .rt__izgara button {
+    border: 1px solid #e6e6e4;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+  }
+  .rt__izgara button[aria-pressed="true"] {
+    border-color: #111;
+    box-shadow: 0 0 0 1px #111;
+  }
+  .rt__izgara span {
+    display: block;
+    width: 100%;
+  }
+}

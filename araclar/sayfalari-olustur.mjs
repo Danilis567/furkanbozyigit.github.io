@@ -485,7 +485,7 @@ for (const e of ESERLER)
     yol: `konsept-art/${e.slug}`,
     id: "eser",
     aktif: "",
-    betikler: ["buyut", "eser", ...(e.ragamaya ? ["arayuz", "ragamaya"] : [])],
+    betikler: ["buyut", "eser", ...(e.ragamaya ? ["arayuz", "ragamaya-telefon", "ragamaya"] : [])],
     baslik: `${e.baslik} · ${ISIM}`,
     aciklama: e.alt,
     govde: (kok) => eserSayfasi(kok, e),

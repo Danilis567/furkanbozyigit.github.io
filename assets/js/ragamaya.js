@@ -256,6 +256,8 @@
       setTimeout(() => setAcilis("bitti"), 3400);
     }; // Büyük önizleme penceresinde açık olan görsel
     const [buyuk, setBuyuk] = useState(null);
+    const telefonSahnesi = useRef(null);
+    useEffect(() => window.FTB.ragamayaTelefon(telefonSahnesi.current), []); // telefonda bu sahne görünür (ragamaya-telefon.js)
     useEffect(() => {
       // Görselleri önceden indir ki seçim anında değişsin
       for (const u of [ZIRH, UCURUCU, ...SILAHLAR.map((s) => s.url)]) new Image().src = u;
@@ -348,6 +350,7 @@
           onAcil: sahneAc,
         },
         oge(Baslik, null, "Karakterler"),
+        oge("div", { ref: telefonSahnesi, className: "rg-telefon" }),
         oge(
           "div",
           {
