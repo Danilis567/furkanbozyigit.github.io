@@ -72,7 +72,6 @@ const ESERLER = [
     kategori: "Karakter",
     alt: "Fallen Guardian: ayı postlu kanatlı şövalye",
     yakin: ["ayı", "miğfer ve hale", "haç işlemeli zırh"],
-    yapimda: true, // kartın üstünde WORK IN PROGRESS şeridi
   },
   {
     baslik: "Desert Environment",
@@ -346,10 +345,9 @@ sayfa({
 
 const gorselYolu = (kok, e, ad) => `${kok}assets/img/eserler/${e.slug}/${ad}`;
 
-const SERIT = `<span class="serit" aria-hidden="true"><span>${Array.from({ length: 12 }, (_, i) => `<b>${i % 2 ? "✦" : "WORK IN PROGRESS"}</b>`).join("")}</span></span>`;
 
 const kart = (kok, e) => `<a class="kart" href="${kok}konsept-art/${e.slug}/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="${gorselYolu(kok, e, "kapak.jpg")}" alt="${k(e.alt)}" loading="lazy">${e.yapimda ? SERIT : ""}</div>
+      <div class="kart__gorsel"><img src="${gorselYolu(kok, e, "kapak.jpg")}" alt="${k(e.alt)}" loading="lazy"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">${k(e.baslik)}</h2><span class="y-etiket">${k(e.kategori)}</span></div>
     </a>`;
 

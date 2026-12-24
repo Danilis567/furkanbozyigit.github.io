@@ -915,37 +915,6 @@ body[data-sayfa="ana"] .alt-bilgi {
   flex: 1;
 }
 
-/* Hazır olmayan işin üstündeki sarı siyah şerit */
-.serit {
-  position: absolute;
-  left: -30%;
-  top: 50%;
-  width: 160%;
-  height: 40px;
-  padding: 6px 0;
-  transform: translateY(-50%) rotate(-14deg);
-  background: repeating-linear-gradient(-45deg, #f5c400 0 10px, #111 10px 20px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-}
-
-.serit > span {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 17px;
-  overflow: hidden;
-  background: #f5c400;
-  color: #111;
-  font: 800 17px/1 var(--f-baslik);
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-}
-
-.serit b {
-  font-weight: inherit;
-}
-
 /* Eskizler ve separatörler */
 .eskizler .kap {
   display: flex;
@@ -2312,14 +2281,6 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   .kart-izgara[data-duzen="ikili"] .y-kart {
     font-size: 15px;
     line-height: 1.25;
-  }
-  .kart-izgara[data-duzen="ikili"] .serit {
-    height: 26px;
-    padding: 3px 0;
-  }
-  .kart-izgara[data-duzen="ikili"] .serit > span {
-    font-size: 10px;
-    gap: 10px;
   }
   .kart-izgara[data-duzen="tekli"] {
     gap: 34px;
