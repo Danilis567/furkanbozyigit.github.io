@@ -109,7 +109,12 @@
   </div>
 </section>
 <section class="galeri" aria-label="Eserler">
-  <div class="kap kart-izgara">
+  <div class="kap">
+    <div class="duzen" role="group" aria-label="Görünüm">
+      <button type="button" class="duzen__dugme" data-duzen="ikili" aria-label="İkili ızgara" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
+      <button type="button" class="duzen__dugme" data-duzen="tekli" aria-label="Tekli düzen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="8" rx="1.5"/><rect x="3" y="13" width="18" height="8" rx="1.5"/></svg></button>
+    </div>
+    <div class="kart-izgara" data-duzen="ikili">
     <a class="kart" href="../konsept-art/mikatia-castle/index.html" data-gecis="kart">
       <div class="kart__gorsel"><img src="../assets/img/eserler/mikatia-castle/kapak.jpg" alt="Mikatia Castle – vadide bir kale" loading="lazy"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Mikatia Castle</h2><span class="y-etiket">Çevre</span></div>
@@ -146,6 +151,7 @@
       <div class="kart__gorsel"><img src="../assets/img/eserler/ragamaya-concept-art-workflow/kapak.jpg" alt="Ragamaya Concept Art &amp; Workflow" loading="lazy"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Ragamaya Concept Art &amp; Workflow</h2><span class="y-etiket">Eskiz ve süreç</span></div>
     </a>
+    </div>
   </div>
 </section>
 <section class="galeri eskizler">

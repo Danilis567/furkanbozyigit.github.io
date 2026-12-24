@@ -372,8 +372,14 @@ sayfa({
   </div>
 </section>
 <section class="galeri" aria-label="Eserler">
-  <div class="kap kart-izgara">
+  <div class="kap">
+    <div class="duzen" role="group" aria-label="Görünüm">
+      <button type="button" class="duzen__dugme" data-duzen="ikili" aria-label="İkili ızgara" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
+      <button type="button" class="duzen__dugme" data-duzen="tekli" aria-label="Tekli düzen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="8" rx="1.5"/><rect x="3" y="13" width="18" height="8" rx="1.5"/></svg></button>
+    </div>
+    <div class="kart-izgara" data-duzen="ikili">
     ${ESERLER.map((e) => kart(kok, e)).join("\n    ")}
+    </div>
   </div>
 </section>
 <section class="galeri eskizler">

@@ -2244,3 +2244,89 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Galeri: telefonda ikili ızgara / tekli düzen seçici */
+.duzen {
+  display: none;
+}
+
+@media (max-width: 809px) {
+  .galeri-basi {
+    padding-bottom: 28px;
+  }
+  .duzen {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0 0 18px;
+  }
+  .duzen__dugme {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: rgba(0, 0, 0, 0.38);
+    transition: color 0.25s ease, background-color 0.25s ease;
+  }
+  .duzen__dugme svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+  .duzen__dugme[aria-pressed="true"] {
+    color: #111;
+    background: rgba(0, 0, 0, 0.07);
+  }
+  .kart-izgara[data-duzen="ikili"] {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 14px;
+  }
+  .kart-izgara[data-duzen="ikili"] .kart {
+    gap: 10px;
+  }
+  .kart-izgara[data-duzen="ikili"] .kart__gorsel {
+    aspect-ratio: 1.1;
+    border-radius: 8px;
+  }
+  .kart-izgara[data-duzen="ikili"] .kart__bilgi {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kart-izgara[data-duzen="ikili"] .y-kart {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .kart-izgara[data-duzen="ikili"] .serit {
+    height: 26px;
+    padding: 3px 0;
+  }
+  .kart-izgara[data-duzen="ikili"] .serit > span {
+    font-size: 10px;
+    gap: 10px;
+  }
+  .kart-izgara[data-duzen="tekli"] {
+    gap: 34px;
+  }
+  .galeri {
+    padding-bottom: 64px;
+  }
+  .eskizler h3 {
+    margin: 36px 0 18px;
+    font-size: 22px;
+  }
+  .eskizler .kap {
+    gap: 28px;
+  }
+  .eskiz-izgara {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 14px;
+  }
+  .eskiz figcaption {
+    margin-top: 8px;
+    font-size: 13.5px;
+  }
+  .eskizler h3 + .eskiz-izgara:last-child {
+    grid-template-columns: 1fr;
+  }
+}

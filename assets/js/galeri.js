@@ -70,5 +70,24 @@
     perde.addEventListener("click", kapat);
   }
 
+  // Telefonda ikili ızgara / tekli düzen seçici (seçim sayfalar arasında hatırlanır)
+  const izgara = document.querySelector(".kart-izgara[data-duzen]");
+  const dugmeler = document.querySelectorAll(".duzen__dugme");
+  if (izgara && dugmeler.length) {
+    const depo = window.__ftbDepo;
+    const sec = (ad) => {
+      izgara.dataset.duzen = ad;
+      dugmeler.forEach((d) => d.setAttribute("aria-pressed", String(d.dataset.duzen === ad)));
+    };
+    const kayitli = depo && depo.oku("ftb-duzen", true);
+    if (kayitli === "tekli" || kayitli === "ikili") sec(kayitli);
+    dugmeler.forEach((d) =>
+      d.addEventListener("click", () => {
+        sec(d.dataset.duzen);
+        if (depo) depo.yaz("ftb-duzen", d.dataset.duzen, true);
+      })
+    );
+  }
+
   document.querySelectorAll(".eskiz__kutu").forEach((kart) => kart.addEventListener("click", () => ac(kart)));
 })();
