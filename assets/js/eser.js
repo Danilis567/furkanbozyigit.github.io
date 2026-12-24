@@ -543,6 +543,7 @@
     const kapat = () => {
       if (kapaniyor) return;
       kapaniyor = true;
+      geriBirak();
       clearTimeout(acilma);
       if (beyaz) beyazYap(false);
       perde.classList.remove("secildi");
@@ -572,6 +573,7 @@
       setTimeout(() => perde.classList.remove("acik"), sure * 0.75);
       setTimeout(bitir, sure * 0.75 + 400);
     };
+    const geriBirak = window.FTB.geriKapat(kapat);
     const tus = (e) => {
       if (e.key === "Escape" && enUstte(perde)) kapat();
     };
@@ -803,6 +805,7 @@
     const kapa = () => {
       if (kapaniyor) return;
       kapaniyor = true;
+      geriBirak();
       removeEventListener("resize", yeniden);
       removeEventListener("keydown", tus);
       dugmeler.style.opacity = "0";
@@ -830,6 +833,7 @@
       };
       document.documentElement.style.overflow = eskiTasma;
     };
+    const geriBirak = window.FTB.geriKapat(kapa);
     const tus = (e) => {
       if (e.key === "Escape") kapa();
     };

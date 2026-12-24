@@ -157,7 +157,7 @@
 
   /* ---------- Sayfa geçişleri ---------- */
 
-  const perde = document.getElementById("gecis-perdesi");
+  let perde = document.getElementById("gecis-perdesi");
   const siteIcinden = !!window.__ftbSiteIcinden; // başka bir sayfamızdan gelindi
   let gecisSuruyor = false;
 
@@ -176,10 +176,12 @@
     setTimeout(() => depo.git(url.href), gecikme + sure - 40);
   }
 
+  // Perde yenisiyle değiştirilir: Samsung tarayıcısı geri dönünce yarım kalan animasyonu silsek de perdeyi beyaz çizmeyi sürdürüyordu
   function perdeTemizle() {
-    perde.getAnimations().forEach((a) => a.cancel());
-    perde.style.opacity = "0";
-    perde.style.pointerEvents = "";
+    const yeni = perde.cloneNode(false);
+    yeni.removeAttribute("style");
+    perde.replaceWith(yeni);
+    perde = yeni;
   }
 
   // Yeni sayfada perdenin kalkması ve kartın uçuşu her sayfanın başındaki betikte: bu dosyanın inmesini beklemez
@@ -283,8 +285,42 @@
     gecisSuruyor = false;
     perdeTemizle();
     document.getElementById("ucan-gorsel")?.remove();
-    document.querySelectorAll('[data-gecis="portfolio"]').forEach((a) => a.getAnimations().forEach((x) => x.cancel()));
+    document.querySelectorAll('[data-gecis="portfolio"]').forEach((a) => {
+      a.getAnimations().forEach((x) => x.cancel());
+      // Katmanı baştan kurulsun (perdedeki sorunun aynısı)
+      a.style.display = "none";
+      void a.offsetWidth;
+      a.style.display = "";
+    });
     depo.sil("ftb-gecis");
+  });
+
+  /* ---------- Telefonda geri tuşu tam ekran pencereyi kapatır, sayfadan çıkarmaz ---------- */
+
+  // Pencere açılınca çağrılır; dönen işlev pencere kapanırken çağrılır (nasıl kapandığı fark etmez)
+  const pencereler = [];
+  let yokSay = 0; // pencere başka yolla kapandı, geçmişteki adımını biz geri alıyoruz
+  FTB.geriKapat = (kapat) => {
+    if (!matchMedia("(max-width: 809px)").matches) return () => {};
+    const pencere = { kapat };
+    try {
+      history.pushState(history.state, "", location.href);
+    } catch (e) {
+      return () => {};
+    }
+    pencereler.push(pencere);
+    return () => {
+      const i = pencereler.indexOf(pencere);
+      if (i < 0) return; // geri tuşuyla kapandı
+      pencereler.splice(i, 1);
+      yokSay++;
+      history.back();
+    };
+  };
+  addEventListener("popstate", () => {
+    if (yokSay) return void yokSay--;
+    const pencere = pencereler.pop();
+    if (pencere) pencere.kapat();
   });
 
   /* ---------- Menü: aşağı kaydırınca saklan, yukarı kaydırınca ya da fare üstteyken göster ---------- */

@@ -115,6 +115,7 @@
     const kapat = () => {
       if (kapaniyor) return;
       kapaniyor = true;
+      geriBirak();
       kaynak.dispatchEvent(new CustomEvent("onizleme", { detail: null }));
       const secenek = { duration: SURE * 0.85, easing: EGRI, fill: "forwards" };
       zemin.animate([{ opacity: getComputedStyle(zemin).opacity }, { opacity: 0 }], secenek);
@@ -129,6 +130,7 @@
         acik.delete(kaynak);
       };
     };
+    const geriBirak = FTB.geriKapat(kapat);
     const tus = (e) => {
       if (e.key === "Escape" && FTB.enUstte(perde)) kapat();
     };

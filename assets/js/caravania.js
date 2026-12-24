@@ -890,6 +890,7 @@
     const binek = liste.find((b) => b.id === secili) || liste[liste.length - 1];
     const [a, b, c] = YERI[binek.tur];
     const hayvan = HAYVANLAR[a];
+    useEffect(() => window.FTB.geriKapat(kapat), []); // telefonda geri tuşu kapatır
     useEffect(() => {
       const once = document.activeElement;
       const tasma = document.documentElement.style.overflow;

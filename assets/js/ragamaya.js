@@ -388,6 +388,7 @@
       // Görselleri önceden indir ki seçim anında değişsin
       for (const u of [ZIRH, UCURUCU, ...SILAHLAR.map((s) => s.url)]) new Image().src = u;
     }, []);
+    useEffect(() => (buyuk ? window.FTB.geriKapat(() => setBuyuk(null)) : undefined), [!!buyuk]); // telefonda geri tuşu kapatır
     useEffect(() => {
       if (!buyuk) return;
       const tus = (e) => {

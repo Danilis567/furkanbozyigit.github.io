@@ -541,6 +541,7 @@ body[data-sayfa="caravania"] .menu {
   height: 100vh;
   min-height: 680px;
   overflow: hidden;
+  overflow: clip; /* hidden, içeriden kayabiliyor: büyüyen PORTFOLYO yazısı kapağı yana itiyordu */
   background: #fff;
 }
 
@@ -587,8 +588,11 @@ body[data-sayfa="caravania"] .menu {
   transition: color 0.35s;
 }
 
-.kapak__baslik a:hover {
-  color: rgba(255, 255, 255, 0.75);
+/* Yalnızca fareyle: dokunmatikte geri dönünce yazı soluk kalıyordu */
+@media (hover: hover) {
+  .kapak__baslik a:hover {
+    color: rgba(255, 255, 255, 0.75);
+  }
 }
 
 .kapak__ipucu {
