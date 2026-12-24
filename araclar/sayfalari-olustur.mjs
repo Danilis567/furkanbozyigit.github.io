@@ -296,6 +296,15 @@ function sayfa({ yol, baslik, aciklama, id, aktif, betikler = [], ust, govde }) 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${k(baslik)}</title>
 <meta name="description" content="${k(aciklama)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Furkan Taha Bozyiğit">
+<meta property="og:title" content="${k(baslik)}">
+<meta property="og:description" content="${k(aciklama)}">
+<meta property="og:url" content="https://furkanbozyigit.github.io/${yol ? yol.replace(/\/?$/, "/") : ""}">
+<meta property="og:image" content="https://furkanbozyigit.github.io/assets/img/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 ${ust ? `<meta name="theme-color" media="(max-width: 809px)" content="${ust}">\n` : ""}<meta name="theme-color" content="${id === "hakkimda" ? "#000000" : "#ffffff"}">
 <link rel="stylesheet" href="${kok}assets/css/site.css">
 ${js}
