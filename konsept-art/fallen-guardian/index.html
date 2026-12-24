@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../../assets/css/site.css">
 <script src="../../assets/js/dil.js" defer></script>
 <script src="../../assets/js/site.js" defer></script>
+<script src="../../assets/js/buyut.js" defer></script>
 <script src="../../assets/js/eser.js" defer></script>
 </head>
 <body data-sayfa="eser" data-kok="../../">
@@ -102,12 +103,16 @@
   </div>
 </div>
 <main>
-<a class="geri-ok" href="../../konsept-art/index.html" aria-label="Galeriye dön">←</a>
+<a class="geri-ok" href="../../konsept-art/index.html" aria-label="Galeriye dön"><span class="geri-ok__ok">←</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25 6H1.5M6.5 1 1.5 6l5 5"/></svg><span class="geri-ok__yazi">Galeri</span></a>
 <article class="eser">
   <div class="kap">
-    <h1 class="y-bolum" data-yazi="harf">Fallen Guardian</h1>
-    <div class="ana-gorsel" id="ana-gorsel">
+    <div class="eser__baslik" style="--harf:8">
+      <p class="eser__kunye"><span>Karakter</span></p>
+      <h1 class="y-bolum" data-yazi="harf">Fallen Guardian</h1>
+    </div>
+    <div class="ana-gorsel" id="ana-gorsel" style="--odak:60%">
       <img src="../../assets/img/eserler/fallen-guardian/kapak.jpg" alt="Fallen Guardian: ayı postlu kanatlı şövalye" draggable="false">
+      <span class="ana-gorsel__ipucu">Büyütmek için dokun</span>
       <div class="palet" id="palet" data-renkler="[{&quot;ad&quot;:&quot;Kahverengi&quot;,&quot;renk&quot;:&quot;#9e5947&quot;,&quot;maske&quot;:&quot;assets/img/eserler/fallen-guardian/renk-kahverengi.webp&quot;},{&quot;ad&quot;:&quot;Yeşil&quot;,&quot;renk&quot;:&quot;#69c028&quot;,&quot;maske&quot;:&quot;assets/img/eserler/fallen-guardian/renk-yesil.webp&quot;},{&quot;ad&quot;:&quot;Mavi&quot;,&quot;renk&quot;:&quot;#47759e&quot;,&quot;maske&quot;:&quot;assets/img/eserler/fallen-guardian/renk-mavi.webp&quot;}]"></div>
     </div>
     <div class="yakinlar">
@@ -128,7 +133,7 @@
       <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="26" stroke="rgba(0,0,0,0.18)" stroke-width="1.5"/><circle class="kapi__dolum" cx="32" cy="32" r="26" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-dasharray="163.363" stroke-dashoffset="163.363" transform="rotate(-90 32 32)"/><path class="kapi__ok" d="M32 24v15m-6-6 6 6 6-6" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Daha fazlası için aşağı kaydır</span>
     </div>
-    <div class="diger diger__liste kart-izgara">
+    <div class="diger diger__liste kart-izgara" data-duzen="ikili">
     <a class="kart" href="../../konsept-art/mikatia-castle/index.html" data-gecis="kart">
       <div class="kart__gorsel"><img src="../../assets/img/eserler/mikatia-castle/kapak.jpg" alt="Mikatia Castle – vadide bir kale" loading="lazy"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Mikatia Castle</h2><span class="y-etiket">Çevre</span></div>

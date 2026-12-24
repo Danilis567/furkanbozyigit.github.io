@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const { azHareket, karartmaAc, karartmaKapat, perdeAcilisi, fareYeri } = window.FTB;
+  const { azHareket, karartmaAc, karartmaKapat, perdeAcilisi, fareYeri, telefon, tamEkran, CARPI } = window.FTB;
   const YUMUSAK = "cubic-bezier(0.22, 1, 0.36, 1)";
   const EGRI = "cubic-bezier(0.65, 0, 0.2, 1)";
   const anaKutu = document.getElementById("ana-gorsel");
@@ -42,11 +42,13 @@
       imlec();
     };
     imlec();
+    // Telefonda fare hareketleri yerine dokununca tam ekran açılır
     kutu.addEventListener("mousemove", (e) => {
+      if (telefon.matches) return;
       if (!azHareket && !kutu.dataset.katmanAcik) uygula(e);
     });
     kutu.addEventListener("mouseenter", () => {
-      if (karart && !kutu.dataset.katmanAcik) karartmaAc(kutu);
+      if (karart && !kutu.dataset.katmanAcik && !telefon.matches) karartmaAc(kutu);
     });
     kutu.addEventListener("mouseleave", () => {
       if (karart) karartmaKapat();
@@ -56,6 +58,7 @@
       imlec();
     });
     kutu.addEventListener("click", (e) => {
+      if (telefon.matches) return tamEkran(img);
       if (kutu.dataset.katmanAcik) return;
       kademe = (kademe + 1) % kademeler.length;
       uygula(e);
@@ -257,6 +260,7 @@
     };
     d.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (telefon.matches) return yiginAc();
       if (kapaniyor) return; // kapanma animasyonu bitene kadar bekle
       acik = !acik;
       if (acik) {
@@ -331,6 +335,105 @@
       e.stopPropagation();
       const panel = birlesik ? null : farenAltindaki(e.clientX);
       if (panel) pencereAc(panel.querySelector("img"), panel, true);
+    });
+  }
+
+  /* ---------- Telefonda katmanlar: tam ekranda üst üste dizilmiş eğik yığın; dokunulan katman düzleşip öne gelir ---------- */
+
+  function yiginAc() {
+    const sure = azHareket ? 1 : 900;
+    const perde = el("div", {}, document.body);
+    perde.className = "yigin";
+    perde.setAttribute("role", "dialog");
+    perde.setAttribute("aria-modal", "true");
+    perde.setAttribute("aria-label", "Katmanlar");
+    const parcalar = paneller.map((p) => {
+      const d = el("button", {}, perde);
+      d.type = "button";
+      d.className = "yigin__katman";
+      d.setAttribute("aria-label", p.dataset.ad);
+      const im = el("img", {}, d);
+      im.src = p.querySelector("img").src;
+      im.alt = "";
+      return d;
+    });
+    const yazi = el("div", {}, perde);
+    yazi.className = "yigin__yazi";
+    const ad = el("strong", {}, yazi),
+      alt = el("span", {}, yazi);
+    const kapatma = el("button", {}, perde);
+    kapatma.type = "button";
+    kapatma.className = "kapat-dugmesi";
+    kapatma.setAttribute("aria-label", "Kapat");
+    kapatma.innerHTML = CARPI;
+
+    let secili = -1,
+      kapaniyor = false;
+    const n = parcalar.length;
+    const duz = (olcek) => `translate(-50%, -50%) scale(${olcek})`;
+    const diz = () => {
+      const g = parcalar[0].offsetWidth,
+        yuk = parcalar[0].offsetHeight;
+      const aralik = Math.min(110, (innerHeight - 190 - yuk * 1.25) / (n - 1));
+      parcalar.forEach((d, i) => {
+        const one = i === secili;
+        d.style.zIndex = String(one ? 20 : i + 1);
+        d.style.transform = one
+          ? duz((innerWidth * 0.94) / g)
+          : `translate(-50%, calc(-50% + ${(i - (n - 1) / 2) * aralik}px)) rotateX(52deg) rotateZ(-24deg)`;
+        d.style.opacity = secili === -1 || one ? "1" : "0.16";
+        d.classList.toggle("one", one);
+      });
+      ad.textContent = secili === -1 ? "Katmanlar" : paneller[secili].dataset.ad;
+      alt.textContent = secili === -1 ? "Tek tek görmek için dokun" : `${secili + 1}. katman`;
+    };
+    // Önce düz ve üst üste (resmin kendisi gibi), sonra yığın açılır
+    const topla = () =>
+      parcalar.forEach((d) => {
+        d.style.transform = duz(innerWidth / d.offsetWidth);
+        d.style.opacity = "1";
+        d.classList.remove("one");
+      });
+    topla();
+    const eskiTasma = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    void perde.offsetWidth;
+    perde.classList.add("acik");
+    const acilma = setTimeout(() => {
+      parcalar.forEach((d, i) => (d.style.transitionDelay = i * 0.06 + "s"));
+      diz();
+      setTimeout(() => parcalar.forEach((d) => (d.style.transitionDelay = "")), sure + 300);
+    }, 260);
+    kapatma.focus({ preventScroll: true });
+
+    const kapat = () => {
+      if (kapaniyor) return;
+      kapaniyor = true;
+      clearTimeout(acilma);
+      topla();
+      yazi.style.opacity = "0";
+      setTimeout(() => perde.classList.remove("acik"), sure * 0.75);
+      setTimeout(() => {
+        perde.remove();
+        document.documentElement.style.overflow = eskiTasma;
+        removeEventListener("keydown", tus);
+        removeEventListener("resize", diz);
+      }, sure * 0.75 + 400);
+    };
+    const tus = (e) => {
+      if (e.key === "Escape") kapat();
+    };
+    addEventListener("keydown", tus);
+    addEventListener("resize", diz);
+    perde.addEventListener("click", (e) => {
+      if (kapaniyor) return;
+      if (e.target.closest(".kapat-dugmesi")) return kapat();
+      const i = parcalar.indexOf(e.target.closest(".yigin__katman"));
+      // Bir katman öndeyken her dokunuş yığına döner
+      if (secili !== -1) secili = -1;
+      else if (i !== -1) secili = i;
+      else return;
+      diz();
     });
   }
 
@@ -593,6 +696,7 @@
     const img = kutu.querySelector("img");
     perdeAcilisi(kutu, dis);
     kutu.addEventListener("mouseenter", () => {
+      if (telefon.matches) return;
       img.style.transition = `transform 0.7s ${YUMUSAK}`;
       img.style.transform = "scale(1.06)";
       karartmaAc(kutu);
@@ -602,6 +706,7 @@
       karartmaKapat();
     });
     kutu.addEventListener("click", () => {
+      if (telefon.matches) return tamEkran(img);
       karartmaKapat(true);
       img.style.transform = "scale(1)";
       pencereAc(img, kutu, false);
@@ -632,6 +737,7 @@
       izleyici = null;
     const sonmus = () =>
       [...sira.children].forEach((s) => {
+        s.classList.remove("secili");
         s.style.transform = "scale(1)";
         s.style.boxShadow = "0 0 0 1px rgba(255,255,255,0.25)";
       });
@@ -642,7 +748,7 @@
       if (katman) {
         const k = katman;
         k.style.transition = `opacity 0.6s ease 0.25s, clip-path 0.9s ${EGRI}`;
-        k.style.clipPath = "circle(0% at 96% 93%)";
+        k.style.clipPath = `circle(0% at ${telefon.matches ? "24% 94%" : "96% 93%"})`;
         k.style.opacity = "0";
         setTimeout(() => k.remove(), 1000);
         katman = null;
@@ -689,6 +795,7 @@
       const kc = document.createElement("canvas");
       kc.width = maske.naturalWidth;
       kc.height = maske.naturalHeight;
+      const kose = telefon.matches ? "24% 94%" : "96% 93%"; // renk düğmesinin yeri
       const cx = kc.getContext("2d");
       cx.drawImage(anaImg, 0, 0, kc.width, kc.height);
       cx.globalCompositeOperation = "destination-in";
@@ -707,10 +814,11 @@
         width: "100%",
         height: "100%",
         objectFit: "cover",
+        objectPosition: getComputedStyle(anaImg).objectPosition,
         pointerEvents: "none",
         zIndex: "3",
         opacity: "0",
-        clipPath: oncekiVar ? "circle(150% at 96% 93%)" : "circle(0% at 96% 93%)",
+        clipPath: `circle(${oncekiVar ? 150 : 0}% at ${kose})`,
         transition: `opacity 0.5s ease, clip-path 1.3s ${EGRI}`,
       });
       anaKutu.appendChild(kc);
@@ -726,11 +834,12 @@
       ikiKareSonra(() => {
         if (katman !== kc) return;
         kc.style.opacity = "1";
-        kc.style.clipPath = "circle(150% at 96% 93%)";
+        kc.style.clipPath = `circle(150% at ${kose})`;
       });
       const az = { filter: "brightness(1.05) saturate(1.1) drop-shadow(0 0 3px rgba(255,240,210,0.35))" };
       const cok = { filter: "brightness(1.25) saturate(1.2) drop-shadow(0 0 9px rgba(255,240,210,0.6))" };
       kc.animate([az, cok, az], { duration: 2200, iterations: Infinity, easing: "ease-in-out" });
+      sira.children[i].classList.add("secili");
       sira.children[i].style.transform = "scale(1.15)";
       sira.children[i].style.boxShadow = "0 0 0 2px #fff";
     }
@@ -769,6 +878,11 @@
       if (e.pointerType !== "mouse") ayarla(e);
     });
   });
+
+  /* ---------- Telefonda menü kapağın üstündeyken düz beyaz, beyaz sayfada kendi hâlinde ---------- */
+
+  const ustMenu = document.querySelector(".menu");
+  new IntersectionObserver(([k]) => ustMenu.classList.toggle("kapakta", k.isIntersecting), { rootMargin: "-34px 0px -90% 0px" }).observe(anaKutu);
 
   /* ---------- Geri oku: fare gelince sağa sola süzülür ---------- */
 

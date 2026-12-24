@@ -212,8 +212,12 @@
     const h = ana.getBoundingClientRect();
     const secenek = { duration: 750, easing: "cubic-bezier(.65,0,.2,1)", fill: "forwards" };
     const px = (o) => ({ left: o.left + "px", top: o.top + "px", width: o.width + "px", height: o.height + "px" });
-    ucan.firstElementChild.animate([{}, px({ left: 0, top: 0, width: h.width, height: h.height })], secenek);
-    await ucan.animate([{}, px(h)], secenek).finished;
+    const kapak = getComputedStyle(gorsel); // telefonda kapak dik kırpılır, odağı ortada olmayabilir
+    ucan.firstElementChild.animate(
+      [{}, { ...px({ left: 0, top: 0, width: h.width, height: h.height }), backgroundPosition: kapak.objectPosition }],
+      secenek
+    );
+    await ucan.animate([{}, { ...px(h), borderRadius: getComputedStyle(ana).borderRadius }], secenek).finished;
     await perdeAc();
     await ucan.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).finished;
     ucan.remove();

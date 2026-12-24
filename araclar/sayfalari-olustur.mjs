@@ -18,10 +18,12 @@ const EPOSTA = "mailto:furkanbozyigitt@hotmail.com";
 
 // Galerideki sırayla. Her eserin görselleri assets/img/eserler/<slug>/ klasöründedir:
 //   kapak.jpg, yakin-1..3.jpg, katman-1.jpg (en arka) ve katman-2..4.webp (öne doğru), eski-1..2.jpg, once.jpg
+// odak: telefonda dik kırpılan kapağın yatay odağı (%)
 const ESERLER = [
   {
     baslik: "Mikatia Castle",
     slug: "mikatia-castle",
+    odak: 54,
     kategori: "Çevre",
     alt: "Mikatia Castle – vadide bir kale",
     yakin: ["kale yakın plan", "kalenin solundaki ağaçlar", "koyunlar"],
@@ -31,6 +33,7 @@ const ESERLER = [
   {
     baslik: "Asheswatch",
     slug: "asheswatch",
+    odak: 47,
     kategori: "Çevre",
     alt: "Asheswatch: dumanlı tepede karanlık kale",
     yakin: ["ana kule", "köprü başı ve evler", "atlı yolcu"],
@@ -40,6 +43,7 @@ const ESERLER = [
   {
     baslik: "Two Cavalry",
     slug: "two-cavalry",
+    odak: 61,
     kategori: "Çevre",
     alt: "Two Cavalry: tepedeki kale ve iki atlı",
     yakin: ["kale", "mızraklı süvari", "koşan atlı"],
@@ -48,6 +52,7 @@ const ESERLER = [
   {
     baslik: "Deer in The Mist",
     slug: "deer-in-the-mist",
+    odak: 48,
     kategori: "Çevre",
     alt: "Deer in the Mist: sisli ormanda dereden su içen geyik ve yavrusu",
     yakin: ["geyik ve yavrusu", "yapraklı dal", "genç ağaç"],
@@ -61,6 +66,7 @@ const ESERLER = [
   {
     baslik: "Dragon Waterfall",
     slug: "dragon-waterfall",
+    odak: 61,
     kategori: "Çevre",
     alt: "Dragon Waterfall: şelaleler arasında uçan ejderha",
     yakin: ["ejderha", "yolcular", "sütun ve su"],
@@ -69,6 +75,7 @@ const ESERLER = [
   {
     baslik: "Fallen Guardian",
     slug: "fallen-guardian",
+    odak: 60,
     kategori: "Karakter",
     alt: "Fallen Guardian: ayı postlu kanatlı şövalye",
     yakin: ["ayı", "miğfer ve hale", "haç işlemeli zırh"],
@@ -76,6 +83,7 @@ const ESERLER = [
   {
     baslik: "Desert Environment",
     slug: "desert-environment",
+    odak: 83,
     kategori: "Çevre",
     alt: "Desert Environment: çölde yüklü bir deve",
     yakin: ["deve", "kaya kemer", "kayalıklar"],
@@ -84,12 +92,14 @@ const ESERLER = [
   {
     baslik: "Pluvia Cover Art",
     slug: "pluvia-cover-art",
+    odak: 57,
     kategori: "Kapak ve illüstrasyon",
     alt: "Pluvia Cover Art: mağarada fenerli sarı pelerinli karakter",
   },
   {
     baslik: "Ragamaya Concept Art & Workflow",
     slug: "ragamaya-concept-art-workflow",
+    odak: 64,
     kategori: "Eskiz ve süreç",
     alt: "Ragamaya Concept Art & Workflow",
     ragamaya: true, // karakter ekranı (assets/js/ragamaya.js)
@@ -360,7 +370,7 @@ sayfa({
   yol: "konsept-art",
   id: "galeri",
   aktif: "galeri",
-  betikler: ["galeri"],
+  betikler: ["buyut", "galeri"],
   baslik: `Galeri · ${ISIM}`,
   aciklama: "Oyunlar, kapaklar ve kişisel projeler için çizilmiş ortamlar, karakterler ve süreç çalışmaları.",
   govde: (kok) => `<section class="galeri-basi">
@@ -404,17 +414,23 @@ function eserSayfasi(kok, e) {
   const uzanti = (i) => (i === 0 ? "jpg" : "webp");
   const bolumler = [];
 
-  bolumler.push(`<h1 class="y-bolum" data-yazi="harf">${k(e.baslik)}</h1>`);
+  // Telefonda başlık kapağın üstünde dev yazıyla durur; --harf (en uzun kelime) ekrana sığacak boyu belirler
+  const enUzun = Math.max(...e.baslik.split(" ").map((s) => s.length));
+  bolumler.push(`<div class="eser__baslik" style="--harf:${enUzun}">
+      <p class="eser__kunye"><span>${e.kategori}</span>${e.yil ? `<span>${e.yil}</span>` : ""}</p>
+      <h1 class="y-bolum" data-yazi="harf">${k(e.baslik)}</h1>
+    </div>`);
 
   const katmanlar = e.katman
     ? `
       <div class="katmanlar" id="katmanlar">
-        ${e.katman.map((ad, i) => `<div class="katman-panel"><img src="${g(`katman-${i + 1}.${uzanti(i)}`)}" alt="${alt(ad)}" draggable="false"></div>`).join("\n        ")}
+        ${e.katman.map((ad, i) => `<div class="katman-panel" data-ad="${k(ad[0].toLocaleUpperCase("tr") + ad.slice(1))}"><img src="${g(`katman-${i + 1}.${uzanti(i)}`)}" alt="${alt(ad)}" draggable="false"></div>`).join("\n        ")}
         <p class="katmanlar__ipucu">Tıkla ve önizle</p>
       </div>`
     : "";
-  bolumler.push(`<div class="ana-gorsel" id="ana-gorsel">
+  bolumler.push(`<div class="ana-gorsel" id="ana-gorsel" style="--odak:${e.odak}%">
       <img src="${g("kapak.jpg")}" alt="${k(e.alt)}" draggable="false">${e.yil ? `<span class="yil">${e.yil}</span>` : ""}${katmanlar}
+      <span class="ana-gorsel__ipucu">Büyütmek için dokun</span>
       <div class="palet" id="palet" data-renkler="${k(JSON.stringify(RENKLER[e.slug]))}"></div>
     </div>`);
 
@@ -453,11 +469,11 @@ function eserSayfasi(kok, e) {
       <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="26" stroke="rgba(0,0,0,0.18)" stroke-width="1.5"/><circle class="kapi__dolum" cx="32" cy="32" r="26" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-dasharray="163.363" stroke-dashoffset="163.363" transform="rotate(-90 32 32)"/><path class="kapi__ok" d="M32 24v15m-6-6 6 6 6-6" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Daha fazlası için aşağı kaydır</span>
     </div>`);
-  bolumler.push(`<div class="diger diger__liste kart-izgara">
+  bolumler.push(`<div class="diger diger__liste kart-izgara" data-duzen="ikili">
     ${ESERLER.map((x) => kart(kok, x)).join("\n    ")}
     </div>`);
 
-  return `<a class="geri-ok" href="${kok}konsept-art/index.html" aria-label="Galeriye dön">←</a>
+  return `<a class="geri-ok" href="${kok}konsept-art/index.html" aria-label="Galeriye dön"><span class="geri-ok__ok">←</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25 6H1.5M6.5 1 1.5 6l5 5"/></svg><span class="geri-ok__yazi">Galeri</span></a>
 <article class="eser">
   <div class="kap">
     ${bolumler.join("\n    ")}
@@ -470,7 +486,7 @@ for (const e of ESERLER)
     yol: `konsept-art/${e.slug}`,
     id: "eser",
     aktif: "",
-    betikler: ["eser", ...(e.ragamaya ? ["arayuz", "ragamaya"] : [])],
+    betikler: ["buyut", "eser", ...(e.ragamaya ? ["arayuz", "ragamaya"] : [])],
     baslik: `${e.baslik} · ${ISIM}`,
     aciklama: e.alt,
     govde: (kok) => eserSayfasi(kok, e),

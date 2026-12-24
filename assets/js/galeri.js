@@ -8,6 +8,7 @@
 
   function ac(kart) {
     const kaynak = kart.querySelector("img");
+    if (window.FTB.telefon.matches) return window.FTB.tamEkran(kaynak); // iki parmakla büyür (buyut.js)
     const oran = kaynak.naturalWidth ? kaynak.naturalWidth / kaynak.naturalHeight : 1.5;
     const perde = document.createElement("div");
     perde.className = "pencere";
