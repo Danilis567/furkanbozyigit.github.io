@@ -1970,8 +1970,9 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     backdrop-filter: blur(22px);
     /* --p (0'dan 1'e) site.js'te değişir: ön çizgi sol üst köşeden sağ alt köşeye ilerler */
     --p: 0;
-    -webkit-mask-image: linear-gradient(to bottom right, #000 calc(var(--p) * 150% - 50%), transparent calc(var(--p) * 150%));
-    mask-image: linear-gradient(to bottom right, #000 calc(var(--p) * 150% - 50%), transparent calc(var(--p) * 150%));
+    /* 135deg: ön çizgi tam 45 derece çapraz ilerler (uzun ekranda "to bottom right" neredeyse dikey görünüyordu) */
+    -webkit-mask-image: linear-gradient(135deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
+    mask-image: linear-gradient(135deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
   }
   body[data-sayfa="ana"] .tam-menu__bulanik {
     background: rgba(4, 16, 18, 0.45);
