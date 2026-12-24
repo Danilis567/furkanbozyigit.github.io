@@ -329,10 +329,14 @@
   if (tamMenu && menuDugmesi) {
     // Bulanıklık sağ üstten sol alta yayılarak açılır, kapanırken geri çekilir
     const bulanik = tamMenu.querySelector(".tam-menu__bulanik");
+    // Android'de kayan maskeli bulanıklık bazı telefonlarda takılıyor: orada bulanıklık yerinde belirir (yalnızca saydamlık değişir)
+    const hafif = /Android/i.test(navigator.userAgent);
+    if (hafif) document.documentElement.classList.add("hafif-menu");
     let ilerleme = 0;
     let kare = 0;
     const bulaniklastir = (hedef) => {
       cancelAnimationFrame(kare);
+      if (hafif) return void bulanik.style.setProperty("--p", (ilerleme = hedef));
       const bas = ilerleme;
       const t0 = performance.now();
       const sure = azHareket ? 1 : hedef ? 950 : 520;
