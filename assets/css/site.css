@@ -86,6 +86,28 @@ body {
   overflow-x: clip;
 }
 
+/* Dokunup tıkladıkça mavi seçim oluşmasın: yalnızca okunan metinler ve form alanları seçilebilir */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.y-govde,
+.y-giris,
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+img,
+video,
+canvas {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
 ::selection {
   background: #f0a35a;
   color: #0b1222;

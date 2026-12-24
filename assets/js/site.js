@@ -21,6 +21,11 @@
     if (/\/index\.html$/.test(location.pathname)) history.replaceState(history.state, "", location.pathname.replace(/index\.html$/, "") + location.search + location.hash);
   }
 
+  // Görseller tutulup sürüklenmesin (Firefox bunu yalnızca buradan kapatır)
+  addEventListener("dragstart", (e) => {
+    if (e.target.closest && (e.target.matches("img") || e.target.closest("a")?.querySelector("img"))) e.preventDefault();
+  });
+
   /* ---------- Küçük yardımcılar ---------- */
 
   // Yay (spring) benzetimi: stiffness / damping / mass ile aynı.
