@@ -30,7 +30,7 @@ const ESERLER = [
     alt: "Suncrest Castle – vadide bir kale",
     yakin: ["kale yakın plan", "kalenin solundaki ağaçlar", "koyunlar"],
     katman: ["arka plan, sis ve kale", "uzak tepeler", "toprak ve ot dokusu", "ağaçlar, çalılar ve koyunlar"],
-    surgu: { once: "once.jpg", sonra: "sonra.jpg", onceAlt: "shader'sız ilk hali", sol: "Non Shader", sag: "With Shader" },
+    surgu: { once: "once.jpg", sonra: "sonra.jpg", onceAlt: "shader'sız ilk hali", sol: "Shadersız", sag: "Shaderlı" },
   },
   {
     baslik: "Asheswatch",

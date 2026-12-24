@@ -402,11 +402,16 @@
     let secili = -1,
       kapaniyor = false;
     const n = parcalar.length;
-    const duz = (olcek) => `translate(-50%, -50%) scale(${olcek})`;
+    // Bütün durumlarda aynı işlev listesi: iPhone Safari, calc() içeren ya da listesi farklı dönüşümleri
+    // geçiş sırasında yanlış ara değerle çizip sonunda yerine zıplatıyordu
+    const donusum = (y, x, z, olcek) => `translate(-50%, -50%) translateY(${y}px) rotateX(${x}deg) rotateZ(${z}deg) scale(${olcek})`;
+    const duz = (olcek) => donusum(0, 0, 0, olcek);
+    let boyYedek = 0;
     const yiginDonusumu = (i, aci) => {
-      const yuk = parcalar[0].offsetHeight;
+      // yükseklik: animasyon sırasında ilk katman kapak boyunda olabilir, bu yüzden CSS'teki gerçek boyu ölçülür
+      const yuk = parcalar[0].getAnimations().length ? boyYedek : parcalar[0].offsetHeight;
       const aralik = Math.min(110, (innerHeight - 190 - yuk * 1.25) / (n - 1));
-      return `translate(-50%, calc(-50% + ${aci ? (i - (n - 1) / 2) * aralik : 0}px)) rotateX(${aci ? 52 : 0}deg) rotateZ(${aci ? -24 : 0}deg)`;
+      return aci ? donusum((i - (n - 1) / 2) * aralik, 52, -24, 1) : donusum(0, 0, 0, 1);
     };
     const diz = () => {
       const g = parcalar[0].offsetWidth;
@@ -438,12 +443,13 @@
     const kapakKirpma = kapaktan ? getComputedStyle(anaImg).objectPosition : "";
     const KARE_EGRI = "cubic-bezier(0.22, 1, 0.36, 1)";
     const boyutlar = parcalar.map((d) => ({ w: d.offsetWidth, h: d.offsetHeight }));
+    boyYedek = boyutlar[0].h;
     // durum: "kapak" = tam ekran kapak, "duz" = birlikte küçülmüş tek resim, "yigin" = ayrışmış eğik yığın
     const kare = (i, durum) =>
       durum === "duz"
         ? {
-            left: perde.clientWidth / 2 + "px",
-            top: perde.clientHeight / 2 - 60 + "px",
+            left: "50%", // yüzde: iPhone'da adres çubuğu açılıp kapanınca da CSS'teki yerle aynı kalır
+            top: "calc(50% - 60px)",
             width: boyutlar[i].w + "px",
             height: boyutlar[i].h + "px",
             transform: yiginDonusumu(i, false),
@@ -463,8 +469,8 @@
             boxShadow: "0 0 0 0 rgba(255, 255, 255, 0)",
           }
         : {
-            left: perde.clientWidth / 2 + "px",
-            top: perde.clientHeight / 2 - 60 + "px",
+            left: "50%", // yüzde: iPhone'da adres çubuğu açılıp kapanınca da CSS'teki yerle aynı kalır
+            top: "calc(50% - 60px)",
             width: boyutlar[i].w + "px",
             height: boyutlar[i].h + "px",
             transform: yiginDonusumu(i, true),

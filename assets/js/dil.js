@@ -79,8 +79,8 @@
     "Yeni hali": "After",
     "Bu çalışma, daha önce çizdiğim bir görselin yeniden çizimi. Eski hali:":
       "This piece is a repaint of an artwork I drew earlier. The old version:",
-    "Büyütülmüş": "Upscaled",
-    "Büyütülmemiş": "Not upscaled",
+    "Shaderlı": "With Shader",
+    "Shadersız": "Non Shader",
     "Gölgesiz": "Before shading",
     "Gölgeli": "Shaded",
     "Kahverengi": "Brown",
