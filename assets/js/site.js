@@ -684,14 +684,20 @@
       },
       { threshold: 0.5 }
     );
-    const baslat = () => document.querySelectorAll("[data-yazi]").forEach((el) => gozcu.observe(el));
+    const baslat = () =>
+      document.querySelectorAll("[data-yazi]").forEach((el) => {
+        // telefonda kart başlıkları beklemeden görünür
+        if (el.closest(".kart") && matchMedia("(max-width: 809px)").matches) return el.classList.add("geldi");
+        gozcu.observe(el);
+      });
     if (document.fonts) Promise.race([document.fonts.ready, bekle(600)]).then(baslat);
     else baslat();
   }
 
   // Görsel ekrana gelince yukarıdan aşağıya açılır (perde gibi)
   FTB.perdeAcilisi = (ic, dis, { margin = "0px", basla } = {}) => {
-    if (azHareket) return basla && basla();
+    // telefonda görseller perde gibi açılmaz, doğrudan görünür (kaydırırken yük olmasın)
+    if (azHareket || matchMedia("(max-width: 809px)").matches) return basla && basla();
     ic.style.clipPath = "inset(0% 0% 100% 0%)";
     ic.style.opacity = "0.2";
     const gozcu = new IntersectionObserver(

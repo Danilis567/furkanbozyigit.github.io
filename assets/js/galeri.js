@@ -78,6 +78,8 @@
     const depo = window.__ftbDepo;
     const sec = (ad) => {
       izgara.dataset.duzen = ad;
+      // tekli düzende resimler ekran genişliğinde: tarayıcı uygun boydaki kopyayı seçsin
+      izgara.querySelectorAll("img[sizes]").forEach((im) => (im.sizes = `(max-width: 809px) ${ad === "tekli" ? 100 : 50}vw, 560px`));
       dugmeler.forEach((d) => d.setAttribute("aria-pressed", String(d.dataset.duzen === ad)));
     };
     const kayitli = depo && depo.oku("ftb-duzen", true);

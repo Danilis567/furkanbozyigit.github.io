@@ -366,14 +366,23 @@ sayfa({
 
 const gorselYolu = (kok, e, ad) => `${kok}assets/img/eserler/${e.slug}/${ad}`;
 
+// Küçük kopyalar (ad-900.jpg, ad-1600.jpg): kartlarda telefon dev resmi çözüp kaydırırken takılmasın diye
+// srcset ile verilir. Kopya yoksa (resim zaten küçükse) yalnızca asıl dosya kullanılır.
+const srcset = (klasor, ad, url) => {
+  const taban = ad.replace(/\.jpg$/, "");
+  const parca = [900, 1600].filter((w) => existsSync(join(KOK, klasor, `${taban}-${w}.jpg`))).map((w) => `${url.replace(/[^/]+$/, "")}${taban}-${w}.jpg ${w}w`);
+  if (!parca.length) return "";
+  return ` srcset="${parca.join(", ")}, ${url} 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async"`;
+};
+
 
 const kart = (kok, e) => `<a class="kart" href="${kok}konsept-art/${e.slug}/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="${gorselYolu(kok, e, "kapak.jpg")}" alt="${k(e.alt)}" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="${gorselYolu(kok, e, "kapak.jpg")}"${srcset(`assets/img/eserler/${e.slug}`, "kapak.jpg", gorselYolu(kok, e, "kapak.jpg"))} alt="${k(e.alt)}" loading="lazy"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">${k(e.baslik)}</h2><span class="y-etiket">${k(e.kategori)}</span></div>
     </a>`;
 
 const eskiz = (kok, [baslik, dosya, odak, alt]) => `<figure class="eskiz">
-        <button class="eskiz__kutu" type="button" data-baslik="${k(baslik)}" aria-label="${k(baslik)} (büyüt)"><img src="${kok}assets/img/eskizler/${dosya}.jpg" alt="${k(alt)}" style="object-position:50% ${odak}%" loading="lazy"></button>
+        <button class="eskiz__kutu" type="button" data-baslik="${k(baslik)}" aria-label="${k(baslik)} (büyüt)"><img src="${kok}assets/img/eskizler/${dosya}.jpg"${srcset("assets/img/eskizler", `${dosya}.jpg`, `${kok}assets/img/eskizler/${dosya}.jpg`)} alt="${k(alt)}" style="object-position:50% ${odak}%" loading="lazy"></button>
         <figcaption>${k(baslik)}</figcaption>
       </figure>`;
 
