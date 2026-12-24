@@ -27,31 +27,42 @@
     perde.append(resim, kapatma);
     document.body.appendChild(perde);
 
-    const px = (sol, ust, en, boy) => ({ left: sol + "px", top: ust + "px", width: en + "px", height: boy + "px" });
     const hedef = () => {
       const w = Math.min(innerWidth * 0.9, innerHeight * 0.85 * oran);
       const h = w / oran;
-      return px((innerWidth - w) / 2, (innerHeight - h) / 2, w, h);
+      return { sol: (innerWidth - w) / 2, ust: (innerHeight - h) / 2, en: w, boy: h };
     };
-    const kartYeri = () => {
+    const konumla = (h) => {
+      Object.assign(resim.style, {
+        left: h.sol + "px",
+        top: h.ust + "px",
+        width: h.en + "px",
+        height: h.boy + "px",
+        transformOrigin: "0 0",
+      });
+    };
+    const kartDonusumu = (h) => {
       const r = kart.getBoundingClientRect();
-      return px(r.left, r.top, r.width, r.height);
+      return `translate3d(${r.left - h.sol}px, ${r.top - h.ust}px, 0) scale(${r.width / h.en}, ${r.height / h.boy})`;
     };
 
     kart.style.visibility = "hidden";
     const eskiTasma = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    Object.assign(resim.style, hedef());
-    resim.animate([kartYeri(), hedef()], { duration: SURE, easing: EGRI });
+    let h = hedef();
+    konumla(h);
+    resim.animate([{ transform: kartDonusumu(h) }, { transform: "translate3d(0, 0, 0) scale(1, 1)" }], { duration: SURE, easing: EGRI });
     requestAnimationFrame(() => (perde.style.backgroundColor = "rgba(8, 10, 14, 0.86)"));
     kapatma.focus();
 
     let kapaniyor = false;
+    let boyutRaf = 0;
     const kapat = () => {
       if (kapaniyor) return;
       kapaniyor = true;
+      cancelAnimationFrame(boyutRaf);
       perde.style.backgroundColor = "rgba(8, 10, 14, 0)";
-      resim.animate([hedef(), kartYeri()], { duration: SURE, easing: EGRI, fill: "forwards" }).onfinish = () => {
+      resim.animate([{ transform: "translate3d(0, 0, 0) scale(1, 1)" }, { transform: kartDonusumu(h) }], { duration: SURE, easing: EGRI, fill: "forwards" }).onfinish = () => {
         kart.style.visibility = "";
         document.documentElement.style.overflow = eskiTasma;
         removeEventListener("keydown", tus);
@@ -64,10 +75,16 @@
       if (e.key === "Escape") kapat();
     };
     const boyut = () => {
-      if (!kapaniyor) Object.assign(resim.style, hedef());
+      if (kapaniyor || boyutRaf) return;
+      boyutRaf = requestAnimationFrame(() => {
+        boyutRaf = 0;
+        if (kapaniyor) return;
+        h = hedef();
+        konumla(h);
+      });
     };
     addEventListener("keydown", tus);
-    addEventListener("resize", boyut);
+    addEventListener("resize", boyut, { passive: true });
     perde.addEventListener("click", kapat);
   }
 

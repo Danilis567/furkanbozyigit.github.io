@@ -19,30 +19,70 @@
 
   if (!window.FTB.azHareket) {
     const resimler = [...sahne.querySelectorAll("img")];
-    let hx = 0,
+    const bos = resimler.map((n) => n.classList.contains("sahne__bos"));
+    const dikTelefon = matchMedia("(max-width: 809px) and (max-aspect-ratio: 5/7)");
+    let w = innerWidth || 1,
+      h = innerHeight || 1,
+      hx = 0,
       hy = 0,
       x = 0,
-      y = 0;
+      y = 0,
+      rafId = 0;
+
+    const don = () => {
+      rafId = 0;
+      if (document.hidden) return;
+      const dx = hx - x;
+      const dy = hy - y;
+      const durdu = Math.abs(dx) < 0.0005 && Math.abs(dy) < 0.0005;
+      if (durdu) {
+        x = hx;
+        y = hy;
+      } else {
+        x += dx * 0.07;
+        y += dy * 0.07;
+      }
+      const p = Math.max(-1, Math.min(1, scrollY / h));
+      const gizli = dikTelefon.matches;
+      for (let i = 0; i < resimler.length; i++) {
+        if (bos[i] && gizli) continue;
+        const l = KATMANLAR[i];
+        const yer = `translate3d(${(-x * l.fare).toFixed(2)}px, ${(-y * l.fare * 0.5 - p * l.kaydir).toFixed(2)}px, 0) scale(1.1)`;
+        if (yer !== l.yer) resimler[i].style.transform = l.yer = yer;
+      }
+      if (!durdu) rafId = requestAnimationFrame(don);
+    };
+
+    const uyandir = () => {
+      if (!rafId && !document.hidden) rafId = requestAnimationFrame(don);
+    };
+
     addEventListener(
       "mousemove",
       (e) => {
-        hx = e.clientX / innerWidth - 0.5;
-        hy = e.clientY / innerHeight - 0.5;
+        hx = e.clientX / w - 0.5;
+        hy = e.clientY / h - 0.5;
+        uyandir();
       },
       { passive: true }
     );
-    const don = () => {
-      x += (hx - x) * 0.07;
-      y += (hy - y) * 0.07;
-      const p = Math.max(-1, Math.min(1, scrollY / innerHeight));
-      resimler.forEach((n, i) => {
-        const l = KATMANLAR[i];
-        const yer = `translate3d(${(-x * l.fare).toFixed(2)}px, ${(-y * l.fare * 0.5 - p * l.kaydir).toFixed(2)}px, 0) scale(1.1)`;
-        if (yer !== l.yer) n.style.transform = l.yer = yer;
-      });
-      requestAnimationFrame(don);
-    };
-    don();
+    addEventListener("scroll", uyandir, { passive: true });
+    addEventListener(
+      "resize",
+      () => {
+        w = innerWidth || 1;
+        h = innerHeight || 1;
+        uyandir();
+      },
+      { passive: true }
+    );
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else uyandir();
+    });
+    uyandir();
   }
 
   /* ---------- Mail formu: ziyaretçinin posta uygulamasını hazır yazıyla açar ---------- */

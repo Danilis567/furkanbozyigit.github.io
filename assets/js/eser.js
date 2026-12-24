@@ -23,34 +23,65 @@
   const PARALLAX = 4; // yakınlaşma yokken kayma miktarı (px)
 
   // Görseli, fare nereye bakıyorsa oraya kaydırır. fx, fy: -1 … 1
-  function yakinlastir(img, kutu, oran, fx, fy) {
-    const r = kutu.getBoundingClientRect();
-    const s = (1 + (PARALLAX * 2.4) / Math.min(r.width, r.height)) * oran;
+  function fareYeriRect(cx, cy, r) {
+    return [
+      Math.max(-1, Math.min(1, ((cx - r.left) / r.width) * 2 - 1)),
+      Math.max(-1, Math.min(1, ((cy - r.top) / r.height) * 2 - 1)),
+    ];
+  }
+
+  function yakinlastir(img, kutu, oran, fx, fy, r) {
+    const k = r || kutu.getBoundingClientRect();
+    const s = (1 + (PARALLAX * 2.4) / Math.min(k.width, k.height)) * oran;
     img.style.transformOrigin = "50% 50%";
     img.style.transition = `transform 0.6s ${YUMUSAK}`;
-    img.style.transform = `translate(${(-fx * (s * r.width - r.width)) / 2}px, ${(-fy * (s * r.height - r.height)) / 2}px) scale(${s})`;
+    img.style.transform = `translate(${(-fx * (s * k.width - k.width)) / 2}px, ${(-fy * (s * k.height - k.height)) / 2}px) scale(${s})`;
   }
 
   function buyutec(kutu, kademeler, karart) {
     const img = kutu.querySelector("img");
     let kademe = 0;
+    let rect = null;
+    let raf = 0;
+    let sonX = 0,
+      sonY = 0;
+    const temizleRect = () => (rect = null);
+    addEventListener("scroll", temizleRect, { passive: true });
+    addEventListener("resize", temizleRect, { passive: true });
+    const olcuAl = () => rect || (rect = kutu.getBoundingClientRect());
     const imlec = () => {
       if (kademeler.length > 1) kutu.style.cursor = kademe === kademeler.length - 1 ? "zoom-out" : "zoom-in";
     };
-    const uygula = (e) => {
-      yakinlastir(img, kutu, kademeler[kademe], ...fareYeri(e, kutu));
+    const uygula = (cx, cy) => {
+      const r = olcuAl();
+      const [fx, fy] = fareYeriRect(cx, cy, r);
+      yakinlastir(img, kutu, kademeler[kademe], fx, fy, r);
       imlec();
     };
     imlec();
     // Telefonda fare hareketleri yerine dokununca tam ekran açılır
     kutu.addEventListener("mousemove", (e) => {
       if (telefon.matches) return;
-      if (!azHareket && !kutu.dataset.katmanAcik) uygula(e);
+      if (azHareket || kutu.dataset.katmanAcik) return;
+      sonX = e.clientX;
+      sonY = e.clientY;
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          if (!kutu.dataset.katmanAcik) uygula(sonX, sonY);
+        });
+      }
     });
     kutu.addEventListener("mouseenter", () => {
+      rect = kutu.getBoundingClientRect();
       if (karart && !kutu.dataset.katmanAcik && !telefon.matches) karartmaAc(kutu);
     });
     kutu.addEventListener("mouseleave", () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      rect = null;
       if (karart) karartmaKapat();
       img.style.transition = `transform 0.6s ${YUMUSAK}`;
       img.style.transform = "";
@@ -60,8 +91,13 @@
     kutu.addEventListener("click", (e) => {
       if (telefon.matches) return void tamEkran(img);
       if (kutu.dataset.katmanAcik) return;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      rect = kutu.getBoundingClientRect();
       kademe = (kademe + 1) % kademeler.length;
-      uygula(e);
+      uygula(e.clientX, e.clientY);
     });
   }
 
@@ -89,6 +125,19 @@
   let penceredeKatman = false; // katman penceresi açık mı
   let birlesik = false;
   const paneller = katmanKutusu ? [...katmanKutusu.querySelectorAll(".katman-panel")] : [];
+  const COS_ACI = Math.cos((ACI * Math.PI) / 180);
+  const SIN_ACI = Math.sin((ACI * Math.PI) / 180);
+  let katmanOlcu = { W: 0, H: 0 };
+  let katmanRect = null;
+
+  function katmanOlculeriGuncelle() {
+    if (!katmanKutusu) return;
+    katmanOlcu = { W: katmanKutusu.clientWidth, H: katmanKutusu.clientHeight };
+    katmanRect = katmanKutusu.getBoundingClientRect();
+    paneller.forEach((p) => {
+      p.boyut = { w: p.offsetWidth, h: p.offsetHeight };
+    });
+  }
 
   function suzulmeyiBaslat(p) {
     if (p.suzulme || azHareket) return;
@@ -96,47 +145,63 @@
     p.suzulme = p.animate(adimlar, { duration: SUZULME_SURE, iterations: Infinity });
   }
 
-  function suzulmeyiDurdur(p) {
+  function suzulmeyiDurdur(p, simdi) {
     if (!p.suzulme) return;
-    const simdi = getComputedStyle(p).translate;
+    const deger = simdi !== undefined ? simdi : getComputedStyle(p).translate;
     p.suzulme.cancel();
     p.suzulme = null;
     // bulunduğu yerden yumuşakça yerine döner
-    if (simdi && simdi !== "none")
-      p.animate([{ translate: simdi }, { translate: "0px 0px" }], { duration: 400, easing: "ease-out" });
+    if (deger && deger !== "none")
+      p.animate([{ translate: deger }, { translate: "0px 0px" }], { duration: 400, easing: "ease-out" });
+  }
+
+  // Tüm süzülme okumalarını yazmalardan önce toplu yapar
+  function suzulmeleriDurdur(liste) {
+    const aktifler = [];
+    for (const p of liste) {
+      if (p.suzulme) aktifler.push([p, getComputedStyle(p).translate]);
+    }
+    for (const [p, simdi] of aktifler) suzulmeyiDurdur(p, simdi);
   }
 
   // Soldan sağa: en arka katman en solda, ön plan en sağda ve en önde
-  function hedefler(acik, dx) {
-    const n = paneller.length;
-    return paneller.map((p, i) => {
-      const x = katmanKutusu.clientWidth / 2 - p.offsetWidth / 2 + (i - (n - 1) / 2) * (acik ? ACIK_ARALIK : ARALIK) + dx;
-      const y = katmanKutusu.clientHeight / 2 - p.offsetHeight / 2;
-      const z = (i - (n - 1)) * 40;
-      return { p, x, y, z, t: `translate3d(${x}px, ${y}px, ${z}px) rotateY(${ACI}deg)` };
-    });
-  }
-
   function yerlestir(acik) {
     if (!paneller.length) return;
     if (birlesik) return birlesikYerlestir(0, 0);
-    // Önce ortalamak için kaymayı ölç (eğik paneller sola kayık görünür)
-    const eski = paneller.map((p) => p.style.transform);
-    paneller.forEach((p) => (p.style.transition = "none"));
-    hedefler(acik, 0).forEach(({ p, t }) => (p.style.transform = t));
-    const kr = katmanKutusu.getBoundingClientRect();
+    // Önce tüm okumaları toplu yap
+    katmanOlculeriGuncelle();
+    suzulmeleriDurdur(paneller);
+    const { W, H } = katmanOlcu;
+    const n = paneller.length;
+    const aralik = acik ? ACIK_ARALIK : ARALIK;
+    // Eğik panellerin yatay izdüşüm sınırlarını matematiksel hesapla (reflow yok)
     let sol = Infinity,
       sag = -Infinity;
-    paneller.forEach((p) => {
-      const r = p.getBoundingClientRect();
-      sol = Math.min(sol, r.left);
-      sag = Math.max(sag, r.right);
-    });
-    const dx = kr.left + kr.width / 2 - (sol + sag) / 2;
-    paneller.forEach((p, i) => (p.style.transform = eski[i]));
-    void katmanKutusu.offsetWidth;
-    hedefler(acik, dx).forEach(({ p, x, y, z, t }, i) => {
-      suzulmeyiDurdur(p);
+    for (let i = 0; i < n; i++) {
+      const { w } = paneller[i].boyut;
+      const cx = (i - (n - 1) / 2) * aralik;
+      const z = (i - (n - 1)) * 40;
+      const yariW = (w * COS_ACI) / 2;
+      const yariZ = (w * SIN_ACI) / 2;
+      const pSol = (cx - yariW) * (DERINLIK / (DERINLIK - (z + yariZ)));
+      const pSag = (cx + yariW) * (DERINLIK / (DERINLIK - (z - yariZ)));
+      sol = Math.min(sol, pSol);
+      sag = Math.max(sag, pSag);
+    }
+    const dx = -(sol + sag) / 2;
+    paneller.forEach((p, i) => {
+      const { w, h } = p.boyut;
+      const cx = (i - (n - 1) / 2) * aralik + dx;
+      const x = W / 2 - w / 2 + cx;
+      const y = H / 2 - h / 2;
+      const z = (i - (n - 1)) * 40;
+      const t = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${ACI}deg)`;
+      const yariW = (w * COS_ACI) / 2;
+      const yariZ = (w * SIN_ACI) / 2;
+      p.aralik = {
+        sol: W / 2 + (cx - yariW) * (DERINLIK / (DERINLIK - (z + yariZ))),
+        sag: W / 2 + (cx + yariW) * (DERINLIK / (DERINLIK - (z - yariZ))),
+      };
       Object.assign(p.style, {
         border: "",
         boxShadow: "",
@@ -151,15 +216,17 @@
     });
   }
 
-  // Farenin altındaki katman: sol kenarı fareye en yakın olan şerit
+  // Farenin altındaki katman: sol kenarı fareye en yakın olan şerit (önbellekteki sınırlarla)
   function farenAltindaki(x) {
+    const kr = katmanRect || (katmanRect = katmanKutusu.getBoundingClientRect());
+    const lx = x - kr.left;
     let en = null,
       enSol = -Infinity;
     for (const p of paneller) {
-      const r = p.getBoundingClientRect();
-      if (r.left <= x && x <= r.right && r.left > enSol) {
+      if (!p.aralik) continue;
+      if (p.aralik.sol <= lx && lx <= p.aralik.sag && p.aralik.sol > enSol) {
         en = p;
-        enSol = r.left;
+        enSol = p.aralik.sol;
       }
     }
     return en;
@@ -167,26 +234,30 @@
 
   // Seçili katman parlak kalır, biraz büyür ve süzülür; diğerleri kararır
   function vurgula(secili) {
+    // Önce durdurulacak süzülmelerin mevcut değerlerini toplu oku
+    const duracaklar = [];
+    for (const p of paneller) {
+      if (p !== secili && p.secili && p.suzulme) duracaklar.push([p, getComputedStyle(p).translate]);
+    }
+    for (const [p, simdi] of duracaklar) suzulmeyiDurdur(p, simdi);
     paneller.forEach((p) => {
       p.style.filter = !secili || p === secili ? "brightness(1)" : "brightness(0.55)";
       const sec = p === secili;
       if (sec === !!p.secili) return;
       p.secili = sec;
       if (sec) suzulmeyiBaslat(p);
-      else suzulmeyiDurdur(p);
       if (p.durus && !birlesik) p.style.transform = p.durus.t + ` scale(${sec ? SECILI_BUYUME : 1})`;
     });
   }
 
   // Katmanlar düzleşip üst üste biner ve bütün görseli doldurur
   function birlesikYerlestir(fx, fy, gecis) {
-    const W = katmanKutusu.clientWidth,
-      H = katmanKutusu.clientHeight;
+    if (!katmanOlcu.W || !paneller[0].boyut) katmanOlculeriGuncelle();
+    suzulmeleriDurdur(paneller);
+    const { W, H } = katmanOlcu;
     paneller.forEach((p, i) => {
       p.secili = false;
-      suzulmeyiDurdur(p);
-      const w = p.offsetWidth,
-        h = p.offsetHeight;
+      const { w, h } = p.boyut;
       const s = Math.max(W / w, H / h) * 1.08;
       const d = BIRLESIK_DERINLIK[i] ?? 40;
       Object.assign(p.style, {
@@ -217,8 +288,10 @@
   // "Tıkla ve önizle": fare gelince kaybolur, sayfada 1 dakika hareket olmazsa yeniden belirir
   function ipucuKur() {
     const ipucu = katmanKutusu.querySelector(".katmanlar__ipucu");
+    if (!ipucu) return;
     let zamanlayici = 0,
-      gizleme = 0;
+      gizleme = 0,
+      sonHareket = 0;
     const goster = () => {
       ipucu.style.opacity = "1";
       ipucu.style.filter = "blur(0px)";
@@ -239,7 +312,11 @@
       if (ipucu.style.opacity !== "0") clearTimeout(gizleme);
     });
     const hareket = () => {
-      if (ipucu.style.opacity === "0") beklemeyiKur();
+      if (ipucu.style.opacity !== "0") return;
+      const simdi = performance.now();
+      if (simdi - sonHareket < 1000) return;
+      sonHareket = simdi;
+      beklemeyiKur();
     };
     ["mousemove", "scroll", "keydown"].forEach((t) => addEventListener(t, hareket, { passive: true }));
   }
@@ -254,8 +331,9 @@
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 16 10 5 10-5"/></svg>';
     let acik = false,
       kapaniyor = false;
+    const paletEl = document.getElementById("palet");
     const goruntule = () => {
-      document.getElementById("palet").style.visibility = acik ? "hidden" : "visible"; // renk çemberi yalnızca görsel için
+      if (paletEl) paletEl.style.visibility = acik ? "hidden" : "visible"; // renk çemberi yalnızca görsel için
       d.classList.toggle("acik", acik);
       d.setAttribute("aria-label", acik ? "Katmanları kapat" : "Katmanları göster");
     };
@@ -318,22 +396,43 @@
     yerlestir(false);
     ipucuKur();
     katmanIkonu();
+    let katmanRaf = 0,
+      sonFareX = 0,
+      sonFareY = 0;
+    addEventListener("scroll", () => (katmanRect = null), { passive: true });
     new ResizeObserver(() => yerlestir(false)).observe(katmanKutusu);
     katmanKutusu.addEventListener("mouseenter", () => {
+      katmanRect = katmanKutusu.getBoundingClientRect();
       if (!birlesik) yerlestir(true);
     });
     katmanKutusu.addEventListener("mousemove", (e) => {
       e.stopPropagation();
-      if (birlesik) birlesikYerlestir(...fareYeri(e, katmanKutusu));
-      else if (!penceredeKatman) vurgula(farenAltindaki(e.clientX));
+      sonFareX = e.clientX;
+      sonFareY = e.clientY;
+      if (!katmanRaf) {
+        katmanRaf = requestAnimationFrame(() => {
+          katmanRaf = 0;
+          if (birlesik) {
+            const kr = katmanRect || (katmanRect = katmanKutusu.getBoundingClientRect());
+            birlesikYerlestir(...fareYeriRect(sonFareX, sonFareY, kr));
+          } else if (!penceredeKatman) {
+            vurgula(farenAltindaki(sonFareX));
+          }
+        });
+      }
     });
     katmanKutusu.addEventListener("mouseleave", () => {
+      if (katmanRaf) {
+        cancelAnimationFrame(katmanRaf);
+        katmanRaf = 0;
+      }
       if (penceredeKatman) return;
       yerlestir(false);
       vurgula(null);
     });
     katmanKutusu.addEventListener("click", (e) => {
       e.stopPropagation();
+      katmanRect = katmanKutusu.getBoundingClientRect();
       const panel = birlesik ? null : farenAltindaki(e.clientX);
       if (panel) pencereAc(panel.querySelector("img"), panel, true);
     });
@@ -404,7 +503,8 @@
     const n = parcalar.length;
     // Bütün durumlarda aynı işlev listesi: iPhone Safari, calc() içeren ya da listesi farklı dönüşümleri
     // geçiş sırasında yanlış ara değerle çizip sonunda yerine zıplatıyordu
-    const donusum = (y, x, z, olcek) => `translate(-50%, -50%) translateY(${y}px) rotateX(${x}deg) rotateZ(${z}deg) scale(${olcek})`;
+    const donusum = (y, x, z, olcek) =>
+      `translate(-50%, -50%) translate3d(0px, ${y}px, 0px) rotateX(${x}deg) rotateZ(${z}deg) scale(${olcek}, ${olcek})`;
     const duz = (olcek) => donusum(0, 0, 0, olcek);
     let boyYedek = 0;
     const yiginDonusumu = (i, aci) => {
@@ -437,47 +537,41 @@
     const eskiTasma = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
 
-    /* Kapaktan açılış: her katman kapağın tam yerinde ve boyunda başlar (resim aynı kırpmada), sonra eğik yığına ayrışır.
+    /* Kapaktan açılış: her katman kapağın tam yerinde ve boyunda başlar (FLIP transform ile), sonra eğik yığına ayrışır.
        Kapanışta aynı yolu geri gider. */
     const kutuR = kapaktan ? anaKutu.getBoundingClientRect() : null;
     const kapakKirpma = kapaktan ? getComputedStyle(anaImg).objectPosition : "";
-    const KARE_EGRI = "cubic-bezier(0.22, 1, 0.36, 1)";
     const boyutlar = parcalar.map((d) => ({ w: d.offsetWidth, h: d.offsetHeight }));
     boyYedek = boyutlar[0].h;
     // durum: "kapak" = tam ekran kapak, "duz" = birlikte küçülmüş tek resim, "yigin" = ayrışmış eğik yığın
-    const kare = (i, durum) =>
-      durum === "duz"
-        ? {
-            left: "50%", // yüzde: iPhone'da adres çubuğu açılıp kapanınca da CSS'teki yerle aynı kalır
-            top: "calc(50% - 60px)",
-            width: boyutlar[i].w + "px",
-            height: boyutlar[i].h + "px",
-            transform: yiginDonusumu(i, false),
-            borderRadius: "6px",
-            backgroundColor: "rgba(130, 165, 180, 0)",
-            boxShadow: "0 0 0 0 rgba(255, 255, 255, 0)",
-          }
-        : durum === "kapak"
-        ? {
-            left: kutuR.left + kutuR.width / 2 + "px",
-            top: kutuR.top + kutuR.height / 2 + "px",
-            width: kutuR.width + "px",
-            height: kutuR.height + "px",
-            transform: yiginDonusumu(i, false),
-            borderRadius: "0px",
-            backgroundColor: "rgba(130, 165, 180, 0)",
-            boxShadow: "0 0 0 0 rgba(255, 255, 255, 0)",
-          }
-        : {
-            left: "50%", // yüzde: iPhone'da adres çubuğu açılıp kapanınca da CSS'teki yerle aynı kalır
-            top: "calc(50% - 60px)",
-            width: boyutlar[i].w + "px",
-            height: boyutlar[i].h + "px",
-            transform: yiginDonusumu(i, true),
-            borderRadius: "6px",
-            backgroundColor: "rgba(130, 165, 180, 0.12)",
-            boxShadow: "0 0 0 1px rgba(255, 255, 255, 0.4)",
-          };
+    const kare = (i, durum) => {
+      if (durum === "kapak") {
+        const dx = kutuR.left + kutuR.width / 2 - innerWidth / 2;
+        const dy = kutuR.top + kutuR.height / 2 - (innerHeight / 2 - 60);
+        const sx = kutuR.width / boyutlar[i].w;
+        const sy = kutuR.height / boyutlar[i].h;
+        return {
+          transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0px) rotateX(0deg) rotateZ(0deg) scale(${sx}, ${sy})`,
+          borderRadius: "0px",
+          backgroundColor: "rgba(130, 165, 180, 0)",
+          boxShadow: "0 0 0 0 rgba(255, 255, 255, 0)",
+        };
+      }
+      if (durum === "duz") {
+        return {
+          transform: yiginDonusumu(i, false),
+          borderRadius: "6px",
+          backgroundColor: "rgba(130, 165, 180, 0)",
+          boxShadow: "0 0 0 0 rgba(255, 255, 255, 0)",
+        };
+      }
+      return {
+        transform: yiginDonusumu(i, true),
+        borderRadius: "6px",
+        backgroundColor: "rgba(130, 165, 180, 0.12)",
+        boxShadow: "0 0 0 1px rgba(255, 255, 255, 0.4)",
+      };
+    };
     let hareketli = false; // açılış ya da kapanış sürerken dokunmalar beklemeye alınır
     // kapaktan/kapağa giden hareket; ters: yığından kapağa
     const yuru = (ters, gecik) => {
@@ -597,29 +691,48 @@
   const ACILIS_SURE = 750; // panelden pencereye dönüşme süresi (ms)
   const DOLMA_SURE = 900; // beyazın yayılma süresi (ms)
   const BEYAZ_BEKLEME = 300; // beyaz dolduktan sonra düğmenin dönüşmesinden önce bekleme (ms)
-  const DUZ = `perspective(${DERINLIK}px) translateZ(0px) rotateY(0deg) scale(1)`;
+  const DUZ = `translate3d(0px, 0px, 0px) perspective(${DERINLIK}px) translateZ(0px) rotateY(0deg) scale(1, 1)`;
 
   function pencereAc(kaynak, panel, katmanMi) {
     if (penceredeKatman) return;
     penceredeKatman = true;
-    const px = (sol, ust, en, boy) => ({ left: sol + "px", top: ust + "px", width: en + "px", height: boy + "px" });
-    const yer = () => {
+    const px = (k) => ({ left: k.left + "px", top: k.top + "px", width: k.width + "px", height: k.height + "px" });
+    const yerKutu = () => {
       if (!katmanMi) {
         const r = panel.getBoundingClientRect();
-        return px(r.left, r.top, r.width, r.height);
+        return { left: r.left, top: r.top, width: r.width, height: r.height };
       }
       const kr = katmanKutusu.getBoundingClientRect();
-      return px(kr.left + panel.durus.x, kr.top + panel.durus.y, panel.offsetWidth, panel.offsetHeight);
+      const w = panel.boyut ? panel.boyut.w : panel.offsetWidth;
+      const h = panel.boyut ? panel.boyut.h : panel.offsetHeight;
+      return { left: kr.left + panel.durus.x, top: kr.top + panel.durus.y, width: w, height: h };
     };
-    const egik = (buyume) => `perspective(${DERINLIK}px) translateZ(${panel.durus.z}px) rotateY(${ACI}deg) scale(${buyume})`;
-    const kose = katmanMi ? "4px" : "10px";
-    const baslangic = { ...yer(), transform: katmanMi ? egik(panel.secili ? SECILI_BUYUME : 1) : DUZ, borderRadius: kose };
     // Pencerenin son yeri: ekranın ortası, ana görsel boyutunda
-    const hedef = () => {
+    const hedefKutu = () => {
       const w = Math.min(1120, innerWidth * 0.9, innerHeight * 0.85 * 1.6);
       const h = w / 1.6;
-      return { ...px((innerWidth - w) / 2, (innerHeight - h) / 2, w, h), transform: DUZ, borderRadius: "10px" };
+      return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h };
     };
+    const flipDonusum = (kaynakKutu, hedefR, z, aci, buyume) => {
+      const dx = kaynakKutu.left + kaynakKutu.width / 2 - (hedefR.left + hedefR.width / 2);
+      const dy = kaynakKutu.top + kaynakKutu.height / 2 - (hedefR.top + hedefR.height / 2);
+      const sx = (kaynakKutu.width / hedefR.width) * buyume;
+      const sy = (kaynakKutu.height / hedefR.height) * buyume;
+      return `translate3d(${dx}px, ${dy}px, 0px) perspective(${DERINLIK}px) translateZ(${z}px) rotateY(${aci}deg) scale(${sx}, ${sy})`;
+    };
+    const kose = katmanMi ? "4px" : "10px";
+    const ilkHedef = hedefKutu();
+    const baslangic = {
+      transform: flipDonusum(
+        yerKutu(),
+        ilkHedef,
+        katmanMi ? panel.durus.z : 0,
+        katmanMi ? ACI : 0,
+        katmanMi && panel.secili ? SECILI_BUYUME : 1
+      ),
+      borderRadius: kose,
+    };
+    const bitis = { transform: DUZ, borderRadius: "10px" };
 
     const perde = el(
       "div",
@@ -630,7 +743,9 @@
       "div",
       {
         position: "fixed",
-        ...baslangic,
+        ...px(ilkHedef),
+        transform: baslangic.transform,
+        borderRadius: baslangic.borderRadius,
         overflow: "hidden",
         cursor: "zoom-in",
         border: "1px solid rgba(255, 255, 255, 0.7)",
@@ -720,16 +835,21 @@
       )
     );
 
-    // Açılış: panelden pencereye
-    const acilis = sahne.animate([baslangic, hedef()], { duration: ACILIS_SURE, easing: EGRI, fill: "forwards" });
+    // Açılış: panelden pencereye (FLIP transform)
+    let sahneRect = null;
+    const acilis = sahne.animate([baslangic, bitis], { duration: ACILIS_SURE, easing: EGRI, fill: "forwards" });
     requestAnimationFrame(() => (perde.style.opacity = "1"));
     acilis.onfinish = () => {
-      Object.assign(sahne.style, hedef());
+      Object.assign(sahne.style, px(hedefKutu()), bitis);
       acilis.cancel();
+      sahneRect = sahne.getBoundingClientRect();
       dugmeler.style.opacity = "1";
     };
     const yeniden = () => {
-      if (acilis.playState !== "running") Object.assign(sahne.style, hedef());
+      if (acilis.playState !== "running") {
+        Object.assign(sahne.style, px(hedefKutu()), bitis);
+        sahneRect = sahne.getBoundingClientRect();
+      }
     };
     addEventListener("resize", yeniden);
 
@@ -781,24 +901,48 @@
     // Yakınlaşma ve kayma
     const KADEMELER = [1, 1.6, 2.3];
     let kademe = 0;
-    const uygula = (fx, fy) => {
-      yakinlastir(resim, sahne, KADEMELER[kademe], fx, fy);
+    let sahneRaf = 0,
+      sonSX = 0,
+      sonSY = 0;
+    const uygula = (fx, fy, r) => {
+      yakinlastir(resim, sahne, KADEMELER[kademe], fx, fy, r || sahneRect || (sahneRect = sahne.getBoundingClientRect()));
       sahne.style.cursor = kademe === KADEMELER.length - 1 ? "zoom-out" : "zoom-in";
     };
+    sahne.onmouseenter = () => {
+      if (acilis.playState !== "running") sahneRect = sahne.getBoundingClientRect();
+    };
     sahne.onmousemove = (e) => {
-      if (acilis.playState !== "running") uygula(...fareYeri(e, sahne));
+      if (acilis.playState === "running") return;
+      sonSX = e.clientX;
+      sonSY = e.clientY;
+      if (!sahneRaf) {
+        sahneRaf = requestAnimationFrame(() => {
+          sahneRaf = 0;
+          const r = sahneRect || (sahneRect = sahne.getBoundingClientRect());
+          uygula(...fareYeriRect(sonSX, sonSY, r), r);
+        });
+      }
     };
     sahne.onmouseleave = () => {
+      if (sahneRaf) {
+        cancelAnimationFrame(sahneRaf);
+        sahneRaf = 0;
+      }
       kademe = 0;
       uygula(0, 0);
     };
     sahne.onclick = (e) => {
       e.stopPropagation();
+      if (sahneRaf) {
+        cancelAnimationFrame(sahneRaf);
+        sahneRaf = 0;
+      }
+      const r = sahneRect || (sahneRect = sahne.getBoundingClientRect());
       kademe = (kademe + 1) % KADEMELER.length;
-      uygula(...fareYeri(e, sahne));
+      uygula(...fareYeriRect(e.clientX, e.clientY, r), r);
     };
 
-    // Kapatma: pencere panelin yerine geri döner
+    // Kapatma: pencere panelin yerine geri döner (FLIP transform)
     let kapaniyor = false;
     const eskiTasma = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
@@ -808,18 +952,23 @@
       geriBirak();
       removeEventListener("resize", yeniden);
       removeEventListener("keydown", tus);
+      if (sahneRaf) {
+        cancelAnimationFrame(sahneRaf);
+        sahneRaf = 0;
+      }
       dugmeler.style.opacity = "0";
-      sahne.onmousemove = sahne.onmouseleave = sahne.onclick = null;
+      sahne.onmouseenter = sahne.onmousemove = sahne.onmouseleave = sahne.onclick = null;
       resim.style.transform = "";
       const su = sahne.getBoundingClientRect();
+      const sonHedef = flipDonusum(yerKutu(), su, katmanMi ? panel.durus.z : 0, katmanMi ? ACI : 0, 1);
       // sadece arka karartma solar; görsel görünür kalıp küçülerek yerine döner
       perde.style.transition = "background-color 0.5s ease";
       perde.style.backgroundColor = "rgba(8, 10, 14, 0)";
       sahne.style.boxShadow = "none";
       sahne.animate(
         [
-          { ...px(su.left, su.top, su.width, su.height), transform: DUZ, borderRadius: "10px" },
-          { ...yer(), transform: katmanMi ? egik(1) : DUZ, borderRadius: kose },
+          { transform: DUZ, borderRadius: "10px" },
+          { transform: sonHedef, borderRadius: kose },
         ],
         { duration: ACILIS_SURE * 0.85, easing: EGRI, fill: "forwards" }
       ).onfinish = () => {
@@ -875,6 +1024,7 @@
   // Hangi alanın hangi gruba girdiği hazır maske dosyalarında durur (assets/img/eserler/<eser>/renk-*.webp)
   function paletKur() {
     const kutu = document.getElementById("palet");
+    if (!kutu) return;
     const gruplar = JSON.parse(kutu.dataset.renkler); // [{ ad, renk, maske }]
     ["click", "mousedown", "pointerup"].forEach((t) => kutu.addEventListener(t, (e) => e.stopPropagation()));
     const ikon = document.createElement("button");
@@ -892,7 +1042,26 @@
       katman = null,
       karartma = null,
       izleyici = null,
+      nabiz = null,
+      nabizIo = null,
+      nabizGorunur = true,
       yuzey = anaKutu; // vurgunun çizildiği yer: kapak ya da telefondaki önizleme
+    const nabizDurum = () => {
+      if (!nabiz) return;
+      if (document.hidden || !nabizGorunur) nabiz.pause();
+      else nabiz.play();
+    };
+    const nabziTemizle = () => {
+      if (nabiz) {
+        nabiz.cancel();
+        nabiz = null;
+      }
+      if (nabizIo) {
+        nabizIo.disconnect();
+        nabizIo = null;
+      }
+      document.removeEventListener("visibilitychange", nabizDurum);
+    };
     const sonmus = () =>
       [...sira.children].forEach((s) => {
         s.classList.remove("secili");
@@ -902,6 +1071,7 @@
 
     const kapat = () => {
       secili = -1;
+      nabziTemizle();
       if (izleyici) izleyici.disconnect();
       if (katman) {
         const k = katman;
@@ -939,8 +1109,14 @@
       secili = i;
       const maske = new Image();
       maske.src = document.body.dataset.kok + gruplar[i].maske;
-      await maske.decode();
+      try {
+        await maske.decode();
+      } catch {
+        if (secili === i) secili = -1;
+        return;
+      }
       if (secili !== i) return; // bu arada başka renk seçildi
+      nabziTemizle();
       if (katman) {
         const k = katman;
         k.style.transition = "opacity 0.4s ease";
@@ -949,16 +1125,34 @@
       }
       if (izleyici) izleyici.disconnect();
       sonmus();
-      // sonuç: yalnızca seçilen bölgeler, orijinal renkleriyle
+      // Canvas boyutunu cihaz piksel yoğunluğuna göre sınırla (en-boy oranını koruyarak)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const hedefW = Math.min(maske.naturalWidth, Math.max(1, Math.round(anaKutu.clientWidth * dpr)));
+      const olcek = hedefW / maske.naturalWidth;
+      const hedefH = Math.max(1, Math.round(maske.naturalHeight * olcek));
+      // İki aşamalı çizim: önce maskelenmiş görsel, sonra yumuşak parıltı tek seferde canvas'a işlenir
+      const tmp = document.createElement("canvas");
+      tmp.width = hedefW;
+      tmp.height = hedefH;
+      const tx = tmp.getContext("2d");
+      tx.drawImage(anaImg, 0, 0, hedefW, hedefH);
+      tx.globalCompositeOperation = "destination-in";
+      tx.filter = "blur(1.5px)";
+      tx.drawImage(maske, 0, 0, hedefW, hedefH);
+
       const kc = document.createElement("canvas");
-      kc.width = maske.naturalWidth;
-      kc.height = maske.naturalHeight;
+      kc.width = hedefW;
+      kc.height = hedefH;
       const kose = telefon.matches ? "24% 94%" : "96% 93%"; // renk düğmesinin yeri
       const cx = kc.getContext("2d");
-      cx.drawImage(anaImg, 0, 0, kc.width, kc.height);
-      cx.globalCompositeOperation = "destination-in";
-      cx.filter = "blur(1.5px)";
-      cx.drawImage(maske, 0, 0);
+      cx.save();
+      cx.filter = "brightness(1.12) saturate(1.15)";
+      cx.shadowColor = "rgba(255, 240, 210, 0.55)";
+      cx.shadowBlur = Math.round(8 * dpr);
+      cx.drawImage(tmp, 0, 0);
+      cx.restore();
+      cx.drawImage(tmp, 0, 0);
+
       if (!karartma) {
         // geri kalan: soluk ve karanlık
         karartma = document.createElement("div");
@@ -995,9 +1189,22 @@
         kc.style.opacity = "1";
         kc.style.clipPath = `circle(150% at ${kose})`;
       });
-      const az = { filter: "brightness(1.05) saturate(1.1) drop-shadow(0 0 3px rgba(255,240,210,0.35))" };
-      const cok = { filter: "brightness(1.25) saturate(1.2) drop-shadow(0 0 9px rgba(255,240,210,0.6))" };
-      kc.animate([az, cok, az], { duration: 2200, iterations: Infinity, easing: "ease-in-out" });
+      if (!azHareket) {
+        nabiz = kc.animate([{ opacity: 1 }, { opacity: 0.78 }, { opacity: 1 }], {
+          duration: 2200,
+          delay: hemen ? 0 : 500,
+          iterations: Infinity,
+          easing: "ease-in-out",
+        });
+        nabizGorunur = true;
+        nabizIo = new IntersectionObserver(([k]) => {
+          nabizGorunur = k.isIntersecting;
+          nabizDurum();
+        });
+        nabizIo.observe(yuzey);
+        document.addEventListener("visibilitychange", nabizDurum);
+        nabizDurum();
+      }
       sira.children[i].classList.add("secili");
       sira.children[i].style.transform = "scale(1.15)";
       sira.children[i].style.boxShadow = "0 0 0 2px #fff";
@@ -1020,6 +1227,7 @@
     // Telefonda önizleme: renk ve katman düğmeleri tam ekrana taşınır, seçili renk orada da sürer; kapanınca geri döner
     anaImg.addEventListener("onizleme", ({ detail }) => {
       const i = secili;
+      nabziTemizle();
       if (izleyici) izleyici.disconnect();
       if (detail) [katman, karartma].forEach((n) => n && n.remove());
       katman = karartma = null;
@@ -1042,107 +1250,155 @@
   /* ---------- Önce / sonra sürgüsü ---------- */
 
   document.querySelectorAll(".surgu").forEach((kutu) => {
-    const ayarla = (e) => {
-      const r = kutu.getBoundingClientRect();
-      kutu.style.setProperty("--yer", Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)) + "%");
+    let rect = null,
+      raf = 0,
+      sonX = 0;
+    const temizle = () => (rect = null);
+    addEventListener("scroll", temizle, { passive: true });
+    addEventListener("resize", temizle, { passive: true });
+    const uygula = (cx) => {
+      const r = rect || (rect = kutu.getBoundingClientRect());
+      kutu.style.setProperty("--yer", Math.max(0, Math.min(100, ((cx - r.left) / r.width) * 100)) + "%");
     };
+    kutu.addEventListener("pointerenter", () => (rect = kutu.getBoundingClientRect()));
     kutu.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "mouse" || e.buttons) ayarla(e);
+      if (e.pointerType !== "mouse" && !e.buttons) return;
+      sonX = e.clientX;
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          uygula(sonX);
+        });
+      }
     });
     kutu.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "mouse") ayarla(e);
+      rect = kutu.getBoundingClientRect();
+      if (e.pointerType !== "mouse") uygula(e.clientX);
     });
   });
 
   /* ---------- Telefonda menü kapağın üstündeyken düz beyaz, beyaz sayfada kendi hâlinde ---------- */
 
   const ustMenu = document.querySelector(".menu");
-  new IntersectionObserver(([k]) => ustMenu.classList.toggle("kapakta", k.isIntersecting), { rootMargin: "-34px 0px -90% 0px" }).observe(anaKutu);
+  if (ustMenu && anaKutu) {
+    new IntersectionObserver(([k]) => ustMenu.classList.toggle("kapakta", k.isIntersecting), { rootMargin: "-34px 0px -90% 0px" }).observe(anaKutu);
+  }
 
   /* ---------- Geri oku: fare gelince sağa sola süzülür ---------- */
 
   const ok = document.querySelector(".geri-ok");
   let okHareketi = null;
-  ok.addEventListener("mouseenter", () => {
-    if (azHareket) return;
-    okHareketi = ok.animate(
-      [0, -7, 0, 3.5, 0].map((x) => ({ translate: x + "px 0px" })),
-      { duration: 1400, iterations: Infinity, easing: "ease-in-out" }
-    );
-  });
-  ok.addEventListener("mouseleave", () => okHareketi && okHareketi.cancel());
+  if (ok) {
+    ok.addEventListener("mouseenter", () => {
+      if (azHareket) return;
+      if (okHareketi) okHareketi.cancel();
+      okHareketi = ok.animate(
+        [0, -7, 0, 3.5, 0].map((x) => ({ translate: x + "px 0px" })),
+        { duration: 1400, iterations: Infinity, easing: "ease-in-out" }
+      );
+    });
+    ok.addEventListener("mouseleave", () => {
+      if (okHareketi) {
+        okHareketi.cancel();
+        okHareketi = null;
+      }
+    });
+  }
 
   /* ---------- "Diğer işler" kapısı: sayfanın sonunda kaydırdıkça daire dolar, dolunca liste gelir ---------- */
 
   const KAPI_MESAFE = 260; // daireyi doldurmak için gereken kaydırma (px)
   const kapi = document.getElementById("kapi");
-  const daire = kapi.querySelector(".kapi__dolum");
-  const okYolu = kapi.querySelector(".kapi__ok");
-  let birikim = 0,
-    bosaltma = 0,
-    sonDokunma = 0,
-    bitti = false;
+  if (kapi) {
+    const daire = kapi.querySelector(".kapi__dolum");
+    const okYolu = kapi.querySelector(".kapi__ok");
+    let birikim = 0,
+      bosaltma = 0,
+      bosaltRaf = 0,
+      sonDokunma = 0,
+      bitti = false,
+      kapiGorunur = false;
 
-  const doldur = () => {
-    const d = birikim / KAPI_MESAFE;
-    daire.style.opacity = d ? "1" : "0";
-    daire.style.strokeDashoffset = 2 * Math.PI * 26 * (1 - d);
-    okYolu.style.transform = `translateY(${d * 4}px)`;
-  };
-  function kapiyiAc() {
-    kapi.remove();
-    const liste = document.querySelector(".diger__liste");
-    document.querySelectorAll(".diger").forEach((n) => {
-      n.classList.add("acik");
-      if (n !== liste) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: "backwards" });
+    const kapiIo = new IntersectionObserver(([k]) => {
+      kapiGorunur = k.isIntersecting;
     });
-    liste.animate(
-      [
-        { opacity: 0, transform: "translateY(40px)" },
-        { opacity: 1, transform: "translateY(0)" },
-      ],
-      { duration: 1100, easing: YUMUSAK, fill: "backwards" }
-    );
-    setTimeout(() => scrollBy({ top: 320, behavior: "smooth" }), 150);
-  }
-  function ekle(miktar) {
-    if (bitti || miktar <= 0) return;
-    const r = kapi.getBoundingClientRect();
-    if (r.top >= innerHeight || r.bottom <= 0) return;
-    birikim = Math.min(KAPI_MESAFE, birikim + miktar);
-    doldur();
-    clearTimeout(bosaltma);
-    if (birikim >= KAPI_MESAFE) {
-      bitti = true;
-      setTimeout(kapiyiAc, 250);
-      return;
-    }
-    // kaydırma durursa daire yavaşça boşalır
-    bosaltma = setTimeout(function bosalt() {
-      birikim = Math.max(0, birikim - 40);
-      doldur();
-      if (birikim > 0) bosaltma = setTimeout(bosalt, 30);
-    }, 900);
-  }
-  doldur();
-  // daireye dokunmak/tıklamak da listeyi hemen açar
-  kapi.style.cursor = "pointer";
-  kapi.addEventListener("click", () => {
-    if (bitti) return;
-    bitti = true;
-    birikim = KAPI_MESAFE;
-    doldur();
-    setTimeout(kapiyiAc, 150);
-  });
-  addEventListener("wheel", (e) => ekle(e.deltaY), { passive: true });
-  addEventListener("touchstart", (e) => (sonDokunma = e.touches[0].clientY), { passive: true });
-  addEventListener(
-    "touchmove",
-    (e) => {
+    kapiIo.observe(kapi);
+
+    const doldur = () => {
+      const d = birikim / KAPI_MESAFE;
+      daire.style.opacity = d ? "1" : "0";
+      daire.style.strokeDashoffset = 2 * Math.PI * 26 * (1 - d);
+      okYolu.style.transform = `translateY(${d * 4}px)`;
+    };
+    const tekerlek = (e) => ekle(e.deltaY);
+    const dokunBas = (e) => (sonDokunma = e.touches[0].clientY);
+    const dokunGez = (e) => {
       const y = e.touches[0].clientY;
       ekle((sonDokunma - y) * 2.5);
       sonDokunma = y;
-    },
-    { passive: true }
-  );
+    };
+    function kapiyiAc() {
+      clearTimeout(bosaltma);
+      cancelAnimationFrame(bosaltRaf);
+      kapiIo.disconnect();
+      removeEventListener("wheel", tekerlek);
+      removeEventListener("touchstart", dokunBas);
+      removeEventListener("touchmove", dokunGez);
+      kapi.remove();
+      const liste = document.querySelector(".diger__liste");
+      document.querySelectorAll(".diger").forEach((n) => {
+        n.classList.add("acik");
+        if (n !== liste) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: "backwards" });
+      });
+      if (liste) {
+        liste.animate(
+          [
+            { opacity: 0, transform: "translateY(40px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 1100, easing: YUMUSAK, fill: "backwards" }
+        );
+      }
+      setTimeout(() => scrollBy({ top: 320, behavior: "smooth" }), 150);
+    }
+    function ekle(miktar) {
+      if (bitti || miktar <= 0 || !kapiGorunur) return;
+      birikim = Math.min(KAPI_MESAFE, birikim + miktar);
+      doldur();
+      clearTimeout(bosaltma);
+      cancelAnimationFrame(bosaltRaf);
+      bosaltRaf = 0;
+      if (birikim >= KAPI_MESAFE) {
+        bitti = true;
+        setTimeout(kapiyiAc, 250);
+        return;
+      }
+      // kaydırma durursa daire yavaşça boşalır
+      bosaltma = setTimeout(() => {
+        let once = performance.now();
+        const bosalt = (simdi) => {
+          const dt = Math.min((simdi - once) / 1000, 0.1);
+          once = simdi;
+          birikim = Math.max(0, birikim - 1333 * dt);
+          doldur();
+          if (birikim > 0 && !bitti) bosaltRaf = requestAnimationFrame(bosalt);
+          else bosaltRaf = 0;
+        };
+        bosaltRaf = requestAnimationFrame(bosalt);
+      }, 900);
+    }
+    doldur();
+    // daireye dokunmak/tıklamak da listeyi hemen açar
+    kapi.style.cursor = "pointer";
+    kapi.addEventListener("click", () => {
+      if (bitti) return;
+      bitti = true;
+      birikim = KAPI_MESAFE;
+      doldur();
+      setTimeout(kapiyiAc, 150);
+    });
+    addEventListener("wheel", tekerlek, { passive: true });
+    addEventListener("touchstart", dokunBas, { passive: true });
+    addEventListener("touchmove", dokunGez, { passive: true });
+  }
 })();

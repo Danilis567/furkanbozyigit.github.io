@@ -213,16 +213,36 @@
   const KADEMELER = [1, 1.6, 2.3];
   const PARALLAX = 4; // yakınlaşma yokken kayma miktarı (px)
   const GECIS = "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)";
-  const azHareket = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches; // Fareyle hafif kayan, tıklayınca yakınlaşan kutu. İçindeki ilk öğe hareket eder.
+  const azHareketMQ = typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const kabaIsaretciMQ = typeof window !== "undefined" ? window.matchMedia("(pointer: coarse)") : null;
+  let azHareketDurum = azHareketMQ ? azHareketMQ.matches : false;
+  let kabaIsaretciDurum = kabaIsaretciMQ ? kabaIsaretciMQ.matches : false;
+  if (azHareketMQ) azHareketMQ.addEventListener("change", (e) => (azHareketDurum = e.matches));
+  if (kabaIsaretciMQ) kabaIsaretciMQ.addEventListener("change", (e) => (kabaIsaretciDurum = e.matches));
+  const azHareket = () => azHareketDurum;
+  // Fareyle hafif kayan, tıklayınca yakınlaşan kutu. İçindeki ilk öğe hareket eder.
   // tasar açıksa görsel kendi kutusunun dışına taşabilir (sahnenin kenarında kesilir); değilse kutunun kenarında kesilir.
   function Yakin({ children, className, style, etiket, durdur, tasar }) {
     const [kademe, setKademe] = useState(0);
-    const uygula = (kutu, k, e) => {
+    const rectRef = useRef(null);
+    const rafRef = useRef(0);
+    const sonFareRef = useRef(null);
+    useEffect(() => {
+      const temizle = () => (rectRef.current = null);
+      window.addEventListener("scroll", temizle, { passive: true });
+      window.addEventListener("resize", temizle, { passive: true });
+      return () => {
+        cancelAnimationFrame(rafRef.current);
+        window.removeEventListener("scroll", temizle);
+        window.removeEventListener("resize", temizle);
+      };
+    }, []);
+    const uygula = (kutu, k, cx, cy) => {
       const ic = kutu.firstElementChild;
       if (!ic) return;
-      const r = kutu.getBoundingClientRect();
-      const fx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-      const fy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      const r = rectRef.current || (rectRef.current = kutu.getBoundingClientRect());
+      const fx = Math.max(-1, Math.min(1, ((cx - r.left) / r.width) * 2 - 1));
+      const fy = Math.max(-1, Math.min(1, ((cy - r.top) / r.height) * 2 - 1));
       const o = azHareket() ? KADEMELER[k] : (1 + (PARALLAX * 2.4) / Math.min(r.width, r.height)) * KADEMELER[k];
       ic.style.transition = GECIS;
       ic.style.transform =
@@ -247,8 +267,27 @@
           zIndex: tasar && kademe > 0 ? 3 : undefined,
           cursor: kademe === KADEMELER.length - 1 ? "zoom-out" : "zoom-in",
         },
-        onMouseMove: (e) => uygula(e.currentTarget, kademe, e),
+        onMouseEnter: (e) => {
+          if (kabaIsaretciDurum) return;
+          rectRef.current = e.currentTarget.getBoundingClientRect();
+        },
+        onMouseMove: (e) => {
+          if (kabaIsaretciDurum) return;
+          sonFareRef.current = { kutu: e.currentTarget, k: kademe, x: e.clientX, y: e.clientY };
+          if (!rafRef.current) {
+            rafRef.current = requestAnimationFrame(() => {
+              rafRef.current = 0;
+              const s = sonFareRef.current;
+              if (s) uygula(s.kutu, s.k, s.x, s.y);
+            });
+          }
+        },
         onMouseLeave: (e) => {
+          if (rafRef.current) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = 0;
+          }
+          rectRef.current = null;
           const ic = e.currentTarget.firstElementChild;
           if (ic) {
             ic.style.transition = GECIS;
@@ -258,9 +297,15 @@
         },
         onClick: (e) => {
           if (durdur) e.stopPropagation();
+          if (kabaIsaretciDurum) return;
+          if (rafRef.current) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = 0;
+          }
+          rectRef.current = e.currentTarget.getBoundingClientRect();
           const yeni = (kademe + 1) % KADEMELER.length;
           setKademe(yeni);
-          uygula(e.currentTarget, yeni, e);
+          uygula(e.currentTarget, yeni, e.clientX, e.clientY);
         },
       },
       children,
@@ -290,32 +335,42 @@
   // Yapım aşamaları: yana kaydırılan kartlar. Fareyle sürüklenir, okla ya da noktayla gezilir; kart tıklanınca büyük önizleme açılır
   function Asamalar({ kart }) {
     const iz = useRef(null);
+    const adimRef = useRef(1);
     const [no, setNo] = useState(0);
-    const adim = () => iz.current.firstElementChild.offsetWidth + 12;
-    const git = (n) => iz.current.scrollTo({ left: n * adim(), behavior: azHareket() ? "auto" : "smooth" });
+    const git = (n) => iz.current.scrollTo({ left: n * adimRef.current, behavior: azHareket() ? "auto" : "smooth" });
     useEffect(() => {
       const k = iz.current;
+      const olc = () => {
+        if (k.firstElementChild) adimRef.current = k.firstElementChild.offsetWidth + 12;
+      };
+      olc();
+      const ro = new ResizeObserver(olc);
+      ro.observe(k);
       const bak = () => {
         const son = k.scrollLeft >= k.scrollWidth - k.clientWidth - 2; // sona gelince son kart seçili sayılır
-        setNo(son ? ASAMALAR.length - 1 : Math.round(k.scrollLeft / adim()));
+        setNo(son ? ASAMALAR.length - 1 : Math.round(k.scrollLeft / adimRef.current));
       };
       let tut = null,
         sonSurukle = 0;
       const bas = (e) => {
-        if (e.pointerType === "mouse" && e.button === 0) tut = { x: e.clientX, sol: k.scrollLeft, surukleniyor: false };
+        if (e.pointerType === "mouse" && e.button === 0) tut = { id: e.pointerId, x: e.clientX, sol: k.scrollLeft, surukleniyor: false };
       };
       const gez = (e) => {
-        if (!tut) return;
+        if (!tut || e.pointerId !== tut.id) return;
         const dx = e.clientX - tut.x;
         if (!tut.surukleniyor && Math.abs(dx) > 6) {
           tut.surukleniyor = true;
+          k.setPointerCapture(e.pointerId);
           k.classList.add("surukle");
         }
         if (tut.surukleniyor) k.scrollLeft = tut.sol - dx;
       };
-      const birak = () => {
-        if (!tut) return;
-        if (tut.surukleniyor) sonSurukle = Date.now();
+      const birak = (e) => {
+        if (!tut || e.pointerId !== tut.id) return;
+        if (tut.surukleniyor) {
+          sonSurukle = Date.now();
+          if (k.hasPointerCapture(e.pointerId)) k.releasePointerCapture(e.pointerId);
+        }
         tut = null;
         k.classList.remove("surukle"); // kaydırma tutunca en yakın karta oturur
       };
@@ -330,16 +385,19 @@
       k.addEventListener("dragstart", dragYok);
       k.addEventListener("scroll", bak, { passive: true });
       k.addEventListener("pointerdown", bas);
+      k.addEventListener("pointermove", gez);
+      k.addEventListener("pointerup", birak);
+      k.addEventListener("pointercancel", birak);
       k.addEventListener("click", engelle, true);
-      addEventListener("pointermove", gez);
-      addEventListener("pointerup", birak);
       return () => {
+        ro.disconnect();
         k.removeEventListener("scroll", bak);
         k.removeEventListener("dragstart", dragYok);
         k.removeEventListener("pointerdown", bas);
+        k.removeEventListener("pointermove", gez);
+        k.removeEventListener("pointerup", birak);
+        k.removeEventListener("pointercancel", birak);
         k.removeEventListener("click", engelle, true);
-        removeEventListener("pointermove", gez);
-        removeEventListener("pointerup", birak);
       };
     }, []);
     const dugme = (yon, ad) =>
@@ -374,19 +432,40 @@
     const azHareketli = azHareket();
     const durum = azHareketli ? "bitti" : acilis;
     const gizle = kim === 0 ? "" : " rg-gizle"; // Zırh ve silah paneli kuş seçilince silinmez, saklanır: geri dönünce yeniden çizilmez
+    const acilisTimer = useRef(0);
     const sahneAc = () => {
       setAcilis((d) => (d === "gizli" ? "acik" : d));
-      setTimeout(() => setAcilis("bitti"), 3400);
+      clearTimeout(acilisTimer.current);
+      acilisTimer.current = setTimeout(() => setAcilis("bitti"), 3400);
     }; // Büyük önizleme penceresinde açık olan görsel
     const [buyuk, setBuyuk] = useState(null);
     const gec = (y) => setBuyuk((u) => ASAMALAR[(ASAMALAR.indexOf(u) + y + ASAMALAR.length) % ASAMALAR.length]);
     const sira = buyuk ? ASAMALAR.indexOf(buyuk) : -1;
     const dk = useRef(null); // önizlemede parmakla sağa sola kaydırınca aşama değişir
     const telefonSahnesi = useRef(null);
+    useEffect(() => () => clearTimeout(acilisTimer.current), []);
     useEffect(() => window.FTB.ragamayaTelefon(telefonSahnesi.current), []); // telefonda bu sahne görünür (ragamaya-telefon.js)
     useEffect(() => {
-      // Görselleri önceden indir ki seçim anında değişsin
-      for (const u of [ZIRH, UCURUCU, ...SILAHLAR.map((s) => s.url)]) new Image().src = u;
+      // Karakterler bölümüne yaklaşılınca atlas görsellerini önceden indir
+      const hedef = telefonSahnesi.current ? telefonSahnesi.current.parentElement : null;
+      const yukle = () => {
+        for (const u of [ZIRH, UCURUCU, ...SILAHLAR.map((s) => s.url)]) new Image().src = u;
+      };
+      if (!hedef || typeof IntersectionObserver === "undefined") {
+        yukle();
+        return;
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            yukle();
+            io.disconnect();
+          }
+        },
+        { rootMargin: "400px" },
+      );
+      io.observe(hedef);
+      return () => io.disconnect();
     }, []);
     useEffect(() => (buyuk ? window.FTB.geriKapat(() => setBuyuk(null)) : undefined), [!!buyuk]); // telefonda geri tuşu kapatır
     useEffect(() => {

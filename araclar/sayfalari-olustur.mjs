@@ -204,7 +204,7 @@ const KAPAK_TELEFON = {
 function altBilgi(kok, aktif) {
   // "Bana ulaş" sayfasında alt bilgi sahnenin devamıdır, ana sayfada düz renktir; ikisinde de orman katmanları olmaz
   const katman = (ad, derinlik, ek = "") =>
-    `<div class="alt-bilgi__katman${ek}" data-derinlik="${derinlik}" data-kaydirma="0"><img src="${kok}assets/img/kapak/${ad}" alt="" loading="lazy"></div>`;
+    `<div class="alt-bilgi__katman${ek}" data-derinlik="${derinlik}" data-kaydirma="0"><img src="${kok}assets/img/kapak/${ad}" alt="" loading="lazy" decoding="async"></div>`;
   const sahne =
     aktif === "hakkimda" || aktif === ""
       ? ""
@@ -313,21 +313,47 @@ const ILK_BETIK = `<script>
     if (u && ana) uc(u, g.ucus, ana);
     else if (u) { u.remove(); html.classList.remove("ucuyor"); }
   };
-  // Hedefin yeri her karede yeniden okunur: sayfa o sırada oynasa da kopya doğru yere varır
+  // GPU FLIP: hedef kutu başta (ve pencere değişince) ölçülür, uçuş yalnızca transform ile yapılır
   var uc = function (u, b, ana) {
     var ic = u.firstElementChild, img = ana.querySelector("img"), t0 = 0, SURE = 420;
     var kose = parseFloat(getComputedStyle(ana).borderTopLeftRadius) || 0;
     if (img) ic.style.backgroundPosition = getComputedStyle(img).objectPosition;
-    var yaz = function (n, r) { n.style.left = r[0] + "px"; n.style.top = r[1] + "px"; n.style.width = r[2] + "px"; n.style.height = r[3] + "px"; };
+    var h = ana.getBoundingClientRect();
+    var konumla = function () {
+      u.style.left = h.left + "px";
+      u.style.top = h.top + "px";
+      u.style.width = h.width + "px";
+      u.style.height = h.height + "px";
+      u.style.transformOrigin = "0 0";
+      ic.style.left = "0px";
+      ic.style.top = "0px";
+      ic.style.width = "100%";
+      ic.style.height = "100%";
+    };
+    var olc = function () {
+      h = ana.getBoundingClientRect();
+      konumla();
+    };
+    konumla();
+    u.style.borderRadius = kose + "px";
+    addEventListener("resize", olc, { passive: true });
     var kare = function (t) {
-      if (!u.isConnected) return;
+      if (!u.isConnected) {
+        removeEventListener("resize", olc);
+        return;
+      }
       t0 = t0 || t;
-      var x = Math.min(1, (t - t0) / SURE), e = 1 - Math.pow(1 - x, 3), h = ana.getBoundingClientRect();
-      var ara = function (a, z) { return a.map(function (n, i) { return n + (z[i] - n) * e; }); };
-      yaz(u, ara(b.kutu, [h.left, h.top, h.width, h.height]));
-      yaz(ic, ara(b.ic, [0, 0, h.width, h.height]));
-      u.style.borderRadius = 10 + (kose - 10) * e + "px";
+      var x = Math.min(1, (t - t0) / SURE), e = 1 - Math.pow(1 - x, 3), k = 1 - e;
+      var sx0 = h.width ? b.kutu[2] / h.width : 1;
+      var sy0 = h.height ? b.kutu[3] / h.height : 1;
+      var dx = (b.kutu[0] - h.left) * k;
+      var dy = (b.kutu[1] - h.top) * k;
+      var sx = sx0 + (1 - sx0) * e;
+      var sy = sy0 + (1 - sy0) * e;
+      u.style.transform = "translate3d(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
       if (x < 1) return requestAnimationFrame(kare);
+      removeEventListener("resize", olc);
+      u.style.transform = "translate3d(0,0,0) scale(1,1)";
       html.classList.remove("ucuyor");
       // Büyük resim daha inmediyse kart görseli onun yerinde arka plan olarak bekler; başlık ve düğmeler kopyanın altında kalmaz
       if (img && !img.complete) {
@@ -432,7 +458,7 @@ sayfa({
       <p class="y-govde" data-yazi="satir">2D oyun sanatçısı ve konsept artistim. Grafik tasarım okurken oyunlara çizmeye başladım. Şu an iki bağımsız oyunun görsel dünyasını kuruyorum: elle boyanan bir macera olan Mikatia ve piksel bir ticaret oyunu olan Caravania.</p>
       ${buton(`${kok}hakkimda/index.html`, "Bana ulaş")}
     </div>
-    <img class="sanatci__portre" src="${kok}assets/img/ana/portre.png" srcset="${kok}assets/img/ana/portre-720.png 720w, ${kok}assets/img/ana/portre.png 1348w" sizes="(max-width: 809px) 200px, 1348px" width="480" height="480" alt="${ISIM} otoportresi" data-suzul="14,1.2">
+    <img class="sanatci__portre" src="${kok}assets/img/ana/portre.png" srcset="${kok}assets/img/ana/portre-720.png 720w, ${kok}assets/img/ana/portre.png 1348w" sizes="(max-width: 809px) 56vw, 480px" width="480" height="480" alt="${ISIM} otoportresi" loading="lazy" decoding="async" data-suzul="14,1.2">
   </div>
 </section>`;
   },
@@ -448,17 +474,17 @@ const srcset = (klasor, ad, url) => {
   const taban = ad.replace(/\.jpg$/, "");
   const parca = [900, 1600].filter((w) => existsSync(join(KOK, klasor, `${taban}-${w}.jpg`))).map((w) => `${url.replace(/[^/]+$/, "")}${taban}-${w}.jpg ${w}w`);
   if (!parca.length) return "";
-  return ` srcset="${parca.join(", ")}, ${url} 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async"`;
+  return ` srcset="${parca.join(", ")}, ${url} 2560w" sizes="(max-width: 809px) 50vw, 560px"`;
 };
 
 
 const kart = (kok, e) => `<a class="kart" href="${kok}konsept-art/${e.slug}/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="${gorselYolu(kok, e, "kapak.jpg")}"${srcset(`assets/img/eserler/${e.slug}`, "kapak.jpg", gorselYolu(kok, e, "kapak.jpg"))} alt="${k(e.alt)}" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="${gorselYolu(kok, e, "kapak.jpg")}"${srcset(`assets/img/eserler/${e.slug}`, "kapak.jpg", gorselYolu(kok, e, "kapak.jpg"))} alt="${k(e.alt)}" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">${k(e.baslik)}</h2><span class="y-etiket">${k(e.kategori)}</span></div>
     </a>`;
 
 const eskiz = (kok, [baslik, dosya, odak, alt]) => `<figure class="eskiz">
-        <button class="eskiz__kutu" type="button" data-baslik="${k(baslik)}" aria-label="${k(baslik)} (büyüt)"><img src="${kok}assets/img/eskizler/${dosya}.jpg"${srcset("assets/img/eskizler", `${dosya}.jpg`, `${kok}assets/img/eskizler/${dosya}.jpg`)} alt="${k(alt)}" style="object-position:50% ${odak}%" loading="lazy"></button>
+        <button class="eskiz__kutu" type="button" data-baslik="${k(baslik)}" aria-label="${k(baslik)} (büyüt)"><img src="${kok}assets/img/eskizler/${dosya}.jpg"${srcset("assets/img/eskizler", `${dosya}.jpg`, `${kok}assets/img/eskizler/${dosya}.jpg`)} alt="${k(alt)}" style="object-position:50% ${odak}%" loading="lazy" decoding="async"></button>
         <figcaption>${k(baslik)}</figcaption>
       </figure>`;
 
@@ -520,12 +546,12 @@ function eserSayfasi(kok, e) {
   const katmanlar = e.katman
     ? `
       <div class="katmanlar" id="katmanlar">
-        ${e.katman.map((ad, i) => `<div class="katman-panel" data-ad="${k(ad[0].toLocaleUpperCase("tr") + ad.slice(1))}"><img src="${g(`katman-${i + 1}.${uzanti(i)}`)}" alt="${alt(ad)}" draggable="false"></div>`).join("\n        ")}
+        ${e.katman.map((ad, i) => `<div class="katman-panel" data-ad="${k(ad[0].toLocaleUpperCase("tr") + ad.slice(1))}"><img src="${g(`katman-${i + 1}.${uzanti(i)}`)}" alt="${alt(ad)}" loading="lazy" decoding="async" draggable="false"></div>`).join("\n        ")}
         <p class="katmanlar__ipucu">Tıkla ve önizle</p>
       </div>`
     : "";
   bolumler.push(`<div class="ana-gorsel" id="ana-gorsel" style="--odak:${e.odak}%;--eser-ust:${e.ust}">
-      <img src="${g("kapak.jpg")}" alt="${k(e.alt)}" draggable="false">${e.yil ? `<span class="yil">${e.yil}</span>` : ""}${katmanlar}
+      <img src="${g("kapak.jpg")}" alt="${k(e.alt)}" decoding="async" draggable="false">${e.yil ? `<span class="yil">${e.yil}</span>` : ""}${katmanlar}
       <div class="eser__ipucu" aria-hidden="true"><span>Dokun veya aşağı kaydır</span><span class="ipucu-cizgi"></span></div>
       <div class="palet" id="palet" data-renkler="${k(JSON.stringify(RENKLER[e.slug]))}"></div>
     </div>`);
@@ -534,21 +560,21 @@ function eserSayfasi(kok, e) {
 
   if (e.yakin)
     bolumler.push(`<div class="yakinlar">
-      ${e.yakin.map((ad, i) => `<div class="yakin"><div><img src="${g(`yakin-${i + 1}.jpg`)}" alt="${alt(ad)}" loading="lazy"></div></div>`).join("\n      ")}
+      ${e.yakin.map((ad, i) => `<div class="yakin"><div><img src="${g(`yakin-${i + 1}.jpg`)}" alt="${alt(ad)}" loading="lazy" decoding="async"></div></div>`).join("\n      ")}
     </div>`);
 
-  bolumler.push(`<div class="program"><img src="${kok}assets/img/ortak/procreate.png" width="64" height="64" alt="Procreate ile çizildi" title="Procreate"></div>`);
+  bolumler.push(`<div class="program"><img src="${kok}assets/img/ortak/procreate.png" width="64" height="64" alt="Procreate ile çizildi" title="Procreate" loading="lazy" decoding="async"></div>`);
 
   if (e.eski)
     bolumler.push(`<div class="eskiler">
       <p class="y-etiket">Bu çalışma, daha önce çizdiğim bir görselin yeniden çizimi. Eski hali:</p>
-      ${e.eski.map(([yil, a], i) => `<div class="eski"><div><img src="${g(`eski-${i + 1}.jpg`)}" alt="${k(a)}" loading="lazy"><span class="yil">${yil}</span></div></div>`).join("\n      ")}
+      ${e.eski.map(([yil, a], i) => `<div class="eski"><div><img src="${g(`eski-${i + 1}.jpg`)}" alt="${k(a)}" loading="lazy" decoding="async"><span class="yil">${yil}</span></div></div>`).join("\n      ")}
     </div>`);
 
   if (e.surgu)
     bolumler.push(`<div class="surgu">
-      <img src="${g(e.surgu.sonra)}" alt="${k(e.alt)}" draggable="false">
-      <img class="surgu__once" src="${g(e.surgu.once)}" alt="${alt(e.surgu.onceAlt)}" draggable="false">
+      <img src="${g(e.surgu.sonra)}" alt="${k(e.alt)}" loading="lazy" decoding="async" draggable="false">
+      <img class="surgu__once" src="${g(e.surgu.once)}" alt="${alt(e.surgu.onceAlt)}" loading="lazy" decoding="async" draggable="false">
       <span class="surgu__cizgi"></span><span class="surgu__tutamac" aria-hidden="true">↔</span>
       <span class="surgu__etiket">${e.surgu.sol}</span><span class="surgu__etiket surgu__etiket--sag">${e.surgu.sag}</span>
     </div>`);
@@ -614,7 +640,7 @@ sayfa({
   <section class="car-fragman" data-sahne="fragman"></section>
   <section class="car-sahne car-sahne--gunduz">
     <div class="car-sahne__yazi"><div class="kap">
-      <h1><img class="car-logo" src="${kok}assets/img/caravania/logo.png" width="330" height="94" alt="Caravania"></h1>
+      <h1><img class="car-logo" src="${kok}assets/img/caravania/logo.png" width="330" height="94" alt="Caravania" decoding="async"></h1>
       <h2 class="y-bolum">Her yolculuk yeni bir hikâye.</h2>
       <p class="y-govde">Bir kervanbaşı ticaret ve keşif dolu bir yolculuğa çıkar. Uzak diyarları keşfeder, yeni tüccarlarla tanışır ve kervanını büyüterek uçsuz bucaksız çöl yollarında kendi hikâyesini yazar.</p>
     </div></div>
@@ -663,7 +689,7 @@ sayfa({
         const klasor = `${kok}assets/img/eserler/asheswatch/`;
         const tel = i === 1 ? klasor + "sahne-arka-telefon.jpg" : i === 4 ? klasor + "sahne-on-telefon.webp" : "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
         const sinif = i === 4 ? "" : i === 1 ? ' class="sahne__uzak"' : ' class="sahne__uzak sahne__bos"';
-        return `<picture><source media="${TELEFON}" srcset="${tel}"><img${sinif} src="${klasor}katman-${i}.${i === 1 ? "jpg" : "webp"}" alt="" draggable="false"></picture>`;
+        return `<picture><source media="${TELEFON}" srcset="${tel}"><img${sinif} src="${klasor}katman-${i}.${i === 1 ? "jpg" : "webp"}" alt="" decoding="async" draggable="false"></picture>`;
       })
       .join("\n    ")}
   </div>

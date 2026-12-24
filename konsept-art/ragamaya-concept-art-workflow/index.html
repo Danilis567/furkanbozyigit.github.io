@@ -16,14 +16,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" media="(max-width: 809px)" content="#12120b">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="../../assets/css/site.css?v=ded8de71">
-<script src="../../assets/js/dil.js?v=10f3a39e" defer></script>
-<script src="../../assets/js/site.js?v=eaa00b4b" defer></script>
-<script src="../../assets/js/buyut.js?v=4779a15f" defer></script>
-<script src="../../assets/js/eser.js?v=1ceb952a" defer></script>
-<script src="../../assets/js/arayuz.js?v=772f4c42" defer></script>
-<script src="../../assets/js/ragamaya-telefon.js?v=fe1326a6" defer></script>
-<script src="../../assets/js/ragamaya.js?v=a3f3ec26" defer></script>
+<link rel="stylesheet" href="../../assets/css/site.css?v=a27a1021">
+<script src="../../assets/js/dil.js?v=d5a84c69" defer></script>
+<script src="../../assets/js/site.js?v=1dcb9850" defer></script>
+<script src="../../assets/js/buyut.js?v=da4102dd" defer></script>
+<script src="../../assets/js/eser.js?v=2124167c" defer></script>
+<script src="../../assets/js/arayuz.js?v=7cf5b98e" defer></script>
+<script src="../../assets/js/ragamaya-telefon.js?v=bcbbef62" defer></script>
+<script src="../../assets/js/ragamaya.js?v=b8ddbaa5" defer></script>
 </head>
 <body data-sayfa="eser" data-kok="../../" style="--ust:#12120b">
 <script>
@@ -106,21 +106,47 @@
     if (u && ana) uc(u, g.ucus, ana);
     else if (u) { u.remove(); html.classList.remove("ucuyor"); }
   };
-  // Hedefin yeri her karede yeniden okunur: sayfa o sırada oynasa da kopya doğru yere varır
+  // GPU FLIP: hedef kutu başta (ve pencere değişince) ölçülür, uçuş yalnızca transform ile yapılır
   var uc = function (u, b, ana) {
     var ic = u.firstElementChild, img = ana.querySelector("img"), t0 = 0, SURE = 420;
     var kose = parseFloat(getComputedStyle(ana).borderTopLeftRadius) || 0;
     if (img) ic.style.backgroundPosition = getComputedStyle(img).objectPosition;
-    var yaz = function (n, r) { n.style.left = r[0] + "px"; n.style.top = r[1] + "px"; n.style.width = r[2] + "px"; n.style.height = r[3] + "px"; };
+    var h = ana.getBoundingClientRect();
+    var konumla = function () {
+      u.style.left = h.left + "px";
+      u.style.top = h.top + "px";
+      u.style.width = h.width + "px";
+      u.style.height = h.height + "px";
+      u.style.transformOrigin = "0 0";
+      ic.style.left = "0px";
+      ic.style.top = "0px";
+      ic.style.width = "100%";
+      ic.style.height = "100%";
+    };
+    var olc = function () {
+      h = ana.getBoundingClientRect();
+      konumla();
+    };
+    konumla();
+    u.style.borderRadius = kose + "px";
+    addEventListener("resize", olc, { passive: true });
     var kare = function (t) {
-      if (!u.isConnected) return;
+      if (!u.isConnected) {
+        removeEventListener("resize", olc);
+        return;
+      }
       t0 = t0 || t;
-      var x = Math.min(1, (t - t0) / SURE), e = 1 - Math.pow(1 - x, 3), h = ana.getBoundingClientRect();
-      var ara = function (a, z) { return a.map(function (n, i) { return n + (z[i] - n) * e; }); };
-      yaz(u, ara(b.kutu, [h.left, h.top, h.width, h.height]));
-      yaz(ic, ara(b.ic, [0, 0, h.width, h.height]));
-      u.style.borderRadius = 10 + (kose - 10) * e + "px";
+      var x = Math.min(1, (t - t0) / SURE), e = 1 - Math.pow(1 - x, 3), k = 1 - e;
+      var sx0 = h.width ? b.kutu[2] / h.width : 1;
+      var sy0 = h.height ? b.kutu[3] / h.height : 1;
+      var dx = (b.kutu[0] - h.left) * k;
+      var dy = (b.kutu[1] - h.top) * k;
+      var sx = sx0 + (1 - sx0) * e;
+      var sy = sy0 + (1 - sy0) * e;
+      u.style.transform = "translate3d(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
       if (x < 1) return requestAnimationFrame(kare);
+      removeEventListener("resize", olc);
+      u.style.transform = "translate3d(0,0,0) scale(1,1)";
       html.classList.remove("ucuyor");
       // Büyük resim daha inmediyse kart görseli onun yerinde arka plan olarak bekler; başlık ve düğmeler kopyanın altında kalmaz
       if (img && !img.complete) {
@@ -167,12 +193,12 @@
       <h1 class="y-bolum" data-yazi="harf">Ragamaya Concept Art &amp; Workflow</h1>
     </div>
     <div class="ana-gorsel" id="ana-gorsel" style="--odak:64%;--eser-ust:#12120b">
-      <img src="../../assets/img/eserler/ragamaya-concept-art-workflow/kapak.jpg" alt="Ragamaya Concept Art &amp; Workflow" draggable="false">
+      <img src="../../assets/img/eserler/ragamaya-concept-art-workflow/kapak.jpg" alt="Ragamaya Concept Art &amp; Workflow" decoding="async" draggable="false">
       <div class="eser__ipucu" aria-hidden="true"><span>Dokun veya aşağı kaydır</span><span class="ipucu-cizgi"></span></div>
       <div class="palet" id="palet" data-renkler="[{&quot;ad&quot;:&quot;Kahverengi&quot;,&quot;renk&quot;:&quot;#ac721d&quot;,&quot;maske&quot;:&quot;assets/img/eserler/ragamaya-concept-art-workflow/renk-kahverengi.webp&quot;},{&quot;ad&quot;:&quot;Yeşil&quot;,&quot;renk&quot;:&quot;#829e47&quot;,&quot;maske&quot;:&quot;assets/img/eserler/ragamaya-concept-art-workflow/renk-yesil.webp&quot;},{&quot;ad&quot;:&quot;Mavi&quot;,&quot;renk&quot;:&quot;#65b0e0&quot;,&quot;maske&quot;:&quot;assets/img/eserler/ragamaya-concept-art-workflow/renk-mavi.webp&quot;}]"></div>
     </div>
     <div id="ragamaya-ekrani"></div>
-    <div class="program"><img src="../../assets/img/ortak/procreate.png" width="64" height="64" alt="Procreate ile çizildi" title="Procreate"></div>
+    <div class="program"><img src="../../assets/img/ortak/procreate.png" width="64" height="64" alt="Procreate ile çizildi" title="Procreate" loading="lazy" decoding="async"></div>
     <div class="bosluk"></div>
     <a class="iletisim-kutusu" href="../../hakkimda/index.html" data-suzul="6,1">
       <span>Bir projen mi var?</span>
@@ -187,39 +213,39 @@
     </div>
     <div class="diger diger__liste kart-izgara" data-duzen="ikili">
     <a class="kart" href="../../konsept-art/mikatia-castle/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/mikatia-castle/kapak.jpg" srcset="../../assets/img/eserler/mikatia-castle/kapak-900.jpg 900w, ../../assets/img/eserler/mikatia-castle/kapak-1600.jpg 1600w, ../../assets/img/eserler/mikatia-castle/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Suncrest Castle – vadide bir kale" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/mikatia-castle/kapak.jpg" srcset="../../assets/img/eserler/mikatia-castle/kapak-900.jpg 900w, ../../assets/img/eserler/mikatia-castle/kapak-1600.jpg 1600w, ../../assets/img/eserler/mikatia-castle/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Suncrest Castle – vadide bir kale" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Suncrest Castle</h2><span class="y-etiket">Çevre</span></div>
     </a>
     <a class="kart" href="../../konsept-art/asheswatch/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/asheswatch/kapak.jpg" srcset="../../assets/img/eserler/asheswatch/kapak-900.jpg 900w, ../../assets/img/eserler/asheswatch/kapak-1600.jpg 1600w, ../../assets/img/eserler/asheswatch/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Asheswatch: dumanlı tepede karanlık kale" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/asheswatch/kapak.jpg" srcset="../../assets/img/eserler/asheswatch/kapak-900.jpg 900w, ../../assets/img/eserler/asheswatch/kapak-1600.jpg 1600w, ../../assets/img/eserler/asheswatch/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Asheswatch: dumanlı tepede karanlık kale" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Asheswatch</h2><span class="y-etiket">Çevre</span></div>
     </a>
     <a class="kart" href="../../konsept-art/two-cavalry/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/two-cavalry/kapak.jpg" srcset="../../assets/img/eserler/two-cavalry/kapak-900.jpg 900w, ../../assets/img/eserler/two-cavalry/kapak-1600.jpg 1600w, ../../assets/img/eserler/two-cavalry/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Two Cavalry: tepedeki kale ve iki atlı" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/two-cavalry/kapak.jpg" srcset="../../assets/img/eserler/two-cavalry/kapak-900.jpg 900w, ../../assets/img/eserler/two-cavalry/kapak-1600.jpg 1600w, ../../assets/img/eserler/two-cavalry/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Two Cavalry: tepedeki kale ve iki atlı" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Two Cavalry</h2><span class="y-etiket">Çevre</span></div>
     </a>
     <a class="kart" href="../../konsept-art/deer-in-the-mist/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/deer-in-the-mist/kapak.jpg" srcset="../../assets/img/eserler/deer-in-the-mist/kapak-900.jpg 900w, ../../assets/img/eserler/deer-in-the-mist/kapak-1600.jpg 1600w, ../../assets/img/eserler/deer-in-the-mist/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Deer in the Mist: sisli ormanda dereden su içen geyik ve yavrusu" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/deer-in-the-mist/kapak.jpg" srcset="../../assets/img/eserler/deer-in-the-mist/kapak-900.jpg 900w, ../../assets/img/eserler/deer-in-the-mist/kapak-1600.jpg 1600w, ../../assets/img/eserler/deer-in-the-mist/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Deer in the Mist: sisli ormanda dereden su içen geyik ve yavrusu" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Deer in The Mist</h2><span class="y-etiket">Çevre</span></div>
     </a>
     <a class="kart" href="../../konsept-art/dragon-waterfall/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/dragon-waterfall/kapak.jpg" srcset="../../assets/img/eserler/dragon-waterfall/kapak-900.jpg 900w, ../../assets/img/eserler/dragon-waterfall/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Dragon Waterfall: şelaleler arasında uçan ejderha" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/dragon-waterfall/kapak.jpg" srcset="../../assets/img/eserler/dragon-waterfall/kapak-900.jpg 900w, ../../assets/img/eserler/dragon-waterfall/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Dragon Waterfall: şelaleler arasında uçan ejderha" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Dragon Waterfall</h2><span class="y-etiket">Çevre</span></div>
     </a>
     <a class="kart" href="../../konsept-art/fallen-guardian/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/fallen-guardian/kapak.jpg" srcset="../../assets/img/eserler/fallen-guardian/kapak-900.jpg 900w, ../../assets/img/eserler/fallen-guardian/kapak-1600.jpg 1600w, ../../assets/img/eserler/fallen-guardian/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Fallen Guardian: ayı postlu kanatlı şövalye" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/fallen-guardian/kapak.jpg" srcset="../../assets/img/eserler/fallen-guardian/kapak-900.jpg 900w, ../../assets/img/eserler/fallen-guardian/kapak-1600.jpg 1600w, ../../assets/img/eserler/fallen-guardian/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Fallen Guardian: ayı postlu kanatlı şövalye" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Fallen Guardian</h2><span class="y-etiket">Karakter</span></div>
     </a>
     <a class="kart" href="../../konsept-art/desert-environment/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/desert-environment/kapak.jpg" srcset="../../assets/img/eserler/desert-environment/kapak-900.jpg 900w, ../../assets/img/eserler/desert-environment/kapak-1600.jpg 1600w, ../../assets/img/eserler/desert-environment/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Desert Environment: çölde yüklü bir deve" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/desert-environment/kapak.jpg" srcset="../../assets/img/eserler/desert-environment/kapak-900.jpg 900w, ../../assets/img/eserler/desert-environment/kapak-1600.jpg 1600w, ../../assets/img/eserler/desert-environment/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Desert Environment: çölde yüklü bir deve" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Desert Environment</h2><span class="y-etiket">Çevre</span></div>
     </a>
     <a class="kart" href="../../konsept-art/pluvia-cover-art/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/pluvia-cover-art/kapak.jpg" srcset="../../assets/img/eserler/pluvia-cover-art/kapak-900.jpg 900w, ../../assets/img/eserler/pluvia-cover-art/kapak-1600.jpg 1600w, ../../assets/img/eserler/pluvia-cover-art/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Pluvia Cover Art: mağarada fenerli sarı pelerinli karakter" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/pluvia-cover-art/kapak.jpg" srcset="../../assets/img/eserler/pluvia-cover-art/kapak-900.jpg 900w, ../../assets/img/eserler/pluvia-cover-art/kapak-1600.jpg 1600w, ../../assets/img/eserler/pluvia-cover-art/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Pluvia Cover Art: mağarada fenerli sarı pelerinli karakter" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Pluvia Cover Art</h2><span class="y-etiket">Kapak ve illüstrasyon</span></div>
     </a>
     <a class="kart" href="../../konsept-art/ragamaya-concept-art-workflow/index.html" data-gecis="kart">
-      <div class="kart__gorsel"><img src="../../assets/img/eserler/ragamaya-concept-art-workflow/kapak.jpg" srcset="../../assets/img/eserler/ragamaya-concept-art-workflow/kapak-900.jpg 900w, ../../assets/img/eserler/ragamaya-concept-art-workflow/kapak-1600.jpg 1600w, ../../assets/img/eserler/ragamaya-concept-art-workflow/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" decoding="async" alt="Ragamaya Concept Art &amp; Workflow" loading="lazy"></div>
+      <div class="kart__gorsel"><img src="../../assets/img/eserler/ragamaya-concept-art-workflow/kapak.jpg" srcset="../../assets/img/eserler/ragamaya-concept-art-workflow/kapak-900.jpg 900w, ../../assets/img/eserler/ragamaya-concept-art-workflow/kapak-1600.jpg 1600w, ../../assets/img/eserler/ragamaya-concept-art-workflow/kapak.jpg 2560w" sizes="(max-width: 809px) 50vw, 560px" alt="Ragamaya Concept Art &amp; Workflow" loading="lazy" decoding="async"></div>
       <div class="kart__bilgi"><h2 class="y-kart" data-yazi="solma">Ragamaya Concept Art &amp; Workflow</h2><span class="y-etiket">Eskiz ve süreç</span></div>
     </a>
     </div>

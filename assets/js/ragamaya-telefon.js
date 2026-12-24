@@ -164,13 +164,18 @@
       sayi.textContent = (i % SEVIYE) + 1 + " / " + SEVIYE;
       turDugmesi.forEach((d, k) => d.setAttribute("aria-pressed", String(k === t)));
     };
+    const silahGorunur = new Uint8Array(SILAH).fill(2);
     const silah = serit(
       SILAH,
       (i, u) => {
         const a = Math.abs(u);
         const s = silahlar[i].style;
-        s.visibility = a < 2 ? "visible" : "hidden";
-        if (a >= 2) return;
+        const vis = a < 2 ? 1 : 0;
+        if (silahGorunur[i] !== vis) {
+          silahGorunur[i] = vis;
+          s.visibility = vis ? "visible" : "hidden";
+        }
+        if (!vis) return;
         s.transform = `translateX(${u * 140}px) scale(${1 - Math.min(a, 1) * 0.2})`;
         // soldaki, yazının altına girmeden kaybolur
         s.opacity = String(u < 0 ? Math.max(0, 1 + u * 1.6) : a <= 1 ? 1 - a * 0.7 : Math.max(0, 0.3 - (a - 1) * 0.6));
@@ -179,11 +184,19 @@
     );
 
     /* Parmak yana giderse şerit kayar, dikey giderse sayfa */
+    let ara = 0;
     function izle(alan, s, adim) {
       let p = null;
+      let sonSurukle = 0;
+      const iptal = () => {
+        if (!p) return;
+        cancelAnimationFrame(p.raf);
+        if (p.konum !== null) s.git(Math.round(s.konum()));
+        p = null;
+      };
       alan.addEventListener("pointerdown", (e) => {
-        if (p || !e.isPrimary || sahne.dataset.kisi !== "0") return;
-        p = { id: e.pointerId, x: e.clientX, y: e.clientY, son: e.clientX, t: e.timeStamp, hiz: 0, konum: null };
+        if (p || ara || !e.isPrimary || sahne.dataset.kisi !== "0") return;
+        p = { id: e.pointerId, x: e.clientX, y: e.clientY, son: e.clientX, t: e.timeStamp, hiz: 0, konum: null, step: adim(), raf: 0, hedefKonum: 0 };
       });
       alan.addEventListener("pointermove", (e) => {
         if (!p || e.pointerId !== p.id) return;
@@ -197,31 +210,53 @@
           p.konum = s.konum();
         }
         p.hiz = p.hiz * 0.4 + ((e.clientX - p.son) / Math.max(1, e.timeStamp - p.t)) * 0.6;
-        s.cek(p.konum - dx / adim());
+        p.hedefKonum = p.konum - dx / p.step;
+        if (!p.raf) {
+          p.raf = requestAnimationFrame(() => {
+            if (!p) return;
+            p.raf = 0;
+            s.cek(p.hedefKonum);
+          });
+        }
         p.son = e.clientX;
         p.t = e.timeStamp;
       });
       const birak = (e) => {
         if (!p || e.pointerId !== p.id) return;
-        const { x, hiz, konum, t } = p;
+        cancelAnimationFrame(p.raf);
+        const { x, hiz, konum, t, step } = p;
         p = null;
         if (konum === null) return;
-        oturt(s, e.clientX - x, adim(), e.timeStamp - t > 90 ? 0 : hiz, konum); // parmak bekleyip kalktıysa hız sayılmaz
-        alan.addEventListener("click", (c) => (c.stopPropagation(), c.preventDefault()), { capture: true, once: true });
-        setTimeout(() => alan.dispatchEvent(new Event("click")), 0); // tıklama gelmediyse engeli kaldırır
+        sonSurukle = performance.now();
+        oturt(s, e.clientX - x, step, e.timeStamp - t > 90 ? 0 : hiz, konum); // parmak bekleyip kalktıysa hız sayılmaz
       };
+      alan.addEventListener(
+        "click",
+        (c) => {
+          if (performance.now() - sonSurukle < 250) {
+            c.stopPropagation();
+            c.preventDefault();
+          }
+        },
+        { capture: true }
+      );
       alan.addEventListener("pointerup", birak);
       alan.addEventListener("pointercancel", birak);
+      return iptal;
     }
-    izle(vitrin, zirh, () => innerWidth * 0.72);
+    vitrin.style.touchAction = "pan-y";
+    const vitrinIptal = izle(vitrin, zirh, () => innerWidth * 0.72);
     izle(cekmece, silah, () => 140);
 
     /* Karakteri iki parmakla yakından inceleme; bırakınca yerine döner */
-    let ara = 0;
+    let pinchRaf = 0,
+      pinchOlcek = 1;
     const olcu = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
     vitrin.addEventListener(
       "touchstart",
       (e) => {
+        if (e.touches.length < 2) return;
+        vitrinIptal();
         if (e.touches.length !== 2) return;
         if (e.cancelable) e.preventDefault();
         ara = olcu(e.touches);
@@ -236,13 +271,21 @@
       (e) => {
         if (!ara || e.touches.length < 2) return;
         if (e.cancelable) e.preventDefault();
-        tasiyici.style.transform = `scale(${Math.max(1, Math.min(3.2, olcu(e.touches) / ara))})`;
+        pinchOlcek = Math.max(1, Math.min(3.2, olcu(e.touches) / ara));
+        if (!pinchRaf) {
+          pinchRaf = requestAnimationFrame(() => {
+            pinchRaf = 0;
+            if (ara) tasiyici.style.transform = `scale(${pinchOlcek})`;
+          });
+        }
       },
       { passive: false }
     );
     const birak = (e) => {
       if (!ara || e.touches.length > 1) return;
       ara = 0;
+      cancelAnimationFrame(pinchRaf);
+      pinchRaf = 0;
       tasiyici.style.transition = "";
       tasiyici.style.transform = "";
     };
@@ -265,5 +308,6 @@
     };
     bak();
     telefon.addEventListener("change", bak);
+    return () => telefon.removeEventListener("change", bak);
   };
 })();

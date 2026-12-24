@@ -112,9 +112,28 @@
     kaynak.dispatchEvent(new CustomEvent("onizleme", { detail: { perde, sahne: resim } }));
 
     let kapaniyor = false;
+    let cizRaf = 0;
+    let boyutRaf = 0;
+    let zeminOpak = null;
+    const cizErtele = () => {
+      if (cizRaf) return;
+      cizRaf = requestAnimationFrame(() => {
+        cizRaf = 0;
+        if (kapaniyor) return;
+        ciz(false);
+        if (zeminOpak !== null) {
+          zemin.style.opacity = zeminOpak;
+          zeminOpak = null;
+        }
+      });
+    };
     const kapat = () => {
       if (kapaniyor) return;
       kapaniyor = true;
+      cancelAnimationFrame(cizRaf);
+      cancelAnimationFrame(boyutRaf);
+      cizRaf = 0;
+      boyutRaf = 0;
       geriBirak();
       kaynak.dispatchEvent(new CustomEvent("onizleme", { detail: null }));
       const secenek = { duration: SURE * 0.85, easing: EGRI, fill: "forwards" };
@@ -135,12 +154,17 @@
       if (e.key === "Escape" && FTB.enUstte(perde)) kapat();
     };
     const boyut = () => {
-      olc();
-      sinirla();
-      ciz(false);
+      if (kapaniyor || boyutRaf) return;
+      boyutRaf = requestAnimationFrame(() => {
+        boyutRaf = 0;
+        if (kapaniyor) return;
+        olc();
+        sinirla();
+        ciz(false);
+      });
     };
     addEventListener("keydown", tus);
-    addEventListener("resize", boyut);
+    addEventListener("resize", boyut, { passive: true });
     kapatma.addEventListener("click", kapat);
 
     /* Parmaklar */
@@ -149,9 +173,12 @@
       x += yeni.orta.x - once.orta.x;
       y += yeni.orta.y - once.orta.y;
       yakinlas(Math.max(0.7, Math.min(EN_COK, (s * yeni.ara) / once.ara)), yeni.orta.x, yeni.orta.y);
-      ciz(false);
+      cizErtele();
     };
     const yerlesSon = () => {
+      cancelAnimationFrame(cizRaf);
+      cizRaf = 0;
+      zeminOpak = null;
       if (s < 1.01) s = 1;
       sinirla();
       ciz(true);
@@ -194,13 +221,16 @@
           sinirla();
         } else {
           y += simdi.y - once.y;
-          zemin.style.opacity = String(Math.max(0.25, 1 - Math.abs(y) / 420));
+          zeminOpak = String(Math.max(0.25, 1 - Math.abs(y) / 420));
         }
-        ciz(false);
+        cizErtele();
       }
     });
     const birak = (e) => {
       if (!parmaklar.delete(e.pointerId) || kapaniyor || parmaklar.size) return;
+      cancelAnimationFrame(cizRaf);
+      cizRaf = 0;
+      zeminOpak = null;
       if (s <= 1.01 && Math.abs(y) > 110 && e.type === "pointerup") return kapat();
       zemin.style.opacity = "";
       if (s < 1.01) s = 1;
@@ -255,8 +285,8 @@
       pencere.bitir();
       pencere = null;
     };
-    kutu.addEventListener("touchend", birak);
-    kutu.addEventListener("touchcancel", birak);
+    kutu.addEventListener("touchend", birak, { passive: true });
+    kutu.addEventListener("touchcancel", birak, { passive: true });
     kutu.addEventListener("gesturestart", (e) => telefon.matches && e.preventDefault()); // Safari sayfayı büyütmesin
   };
 

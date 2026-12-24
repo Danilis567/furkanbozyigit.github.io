@@ -15,9 +15,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="../assets/css/site.css?v=ded8de71">
-<script src="../assets/js/dil.js?v=10f3a39e" defer></script>
-<script src="../assets/js/site.js?v=eaa00b4b" defer></script>
+<link rel="stylesheet" href="../assets/css/site.css?v=a27a1021">
+<script src="../assets/js/dil.js?v=d5a84c69" defer></script>
+<script src="../assets/js/site.js?v=1dcb9850" defer></script>
 </head>
 <body data-sayfa="mikatia" data-kok="../">
 <script>
@@ -100,21 +100,47 @@
     if (u && ana) uc(u, g.ucus, ana);
     else if (u) { u.remove(); html.classList.remove("ucuyor"); }
   };
-  // Hedefin yeri her karede yeniden okunur: sayfa o sırada oynasa da kopya doğru yere varır
+  // GPU FLIP: hedef kutu başta (ve pencere değişince) ölçülür, uçuş yalnızca transform ile yapılır
   var uc = function (u, b, ana) {
     var ic = u.firstElementChild, img = ana.querySelector("img"), t0 = 0, SURE = 420;
     var kose = parseFloat(getComputedStyle(ana).borderTopLeftRadius) || 0;
     if (img) ic.style.backgroundPosition = getComputedStyle(img).objectPosition;
-    var yaz = function (n, r) { n.style.left = r[0] + "px"; n.style.top = r[1] + "px"; n.style.width = r[2] + "px"; n.style.height = r[3] + "px"; };
+    var h = ana.getBoundingClientRect();
+    var konumla = function () {
+      u.style.left = h.left + "px";
+      u.style.top = h.top + "px";
+      u.style.width = h.width + "px";
+      u.style.height = h.height + "px";
+      u.style.transformOrigin = "0 0";
+      ic.style.left = "0px";
+      ic.style.top = "0px";
+      ic.style.width = "100%";
+      ic.style.height = "100%";
+    };
+    var olc = function () {
+      h = ana.getBoundingClientRect();
+      konumla();
+    };
+    konumla();
+    u.style.borderRadius = kose + "px";
+    addEventListener("resize", olc, { passive: true });
     var kare = function (t) {
-      if (!u.isConnected) return;
+      if (!u.isConnected) {
+        removeEventListener("resize", olc);
+        return;
+      }
       t0 = t0 || t;
-      var x = Math.min(1, (t - t0) / SURE), e = 1 - Math.pow(1 - x, 3), h = ana.getBoundingClientRect();
-      var ara = function (a, z) { return a.map(function (n, i) { return n + (z[i] - n) * e; }); };
-      yaz(u, ara(b.kutu, [h.left, h.top, h.width, h.height]));
-      yaz(ic, ara(b.ic, [0, 0, h.width, h.height]));
-      u.style.borderRadius = 10 + (kose - 10) * e + "px";
+      var x = Math.min(1, (t - t0) / SURE), e = 1 - Math.pow(1 - x, 3), k = 1 - e;
+      var sx0 = h.width ? b.kutu[2] / h.width : 1;
+      var sy0 = h.height ? b.kutu[3] / h.height : 1;
+      var dx = (b.kutu[0] - h.left) * k;
+      var dy = (b.kutu[1] - h.top) * k;
+      var sx = sx0 + (1 - sx0) * e;
+      var sy = sy0 + (1 - sy0) * e;
+      u.style.transform = "translate3d(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
       if (x < 1) return requestAnimationFrame(kare);
+      removeEventListener("resize", olc);
+      u.style.transform = "translate3d(0,0,0) scale(1,1)";
       html.classList.remove("ucuyor");
       // Büyük resim daha inmediyse kart görseli onun yerinde arka plan olarak bekler; başlık ve düğmeler kopyanın altında kalmaz
       if (img && !img.complete) {
@@ -157,11 +183,11 @@
 </main>
 <footer class="alt-bilgi">
   <div class="alt-bilgi__sahne" aria-hidden="true">
-    <div class="alt-bilgi__katman alt-bilgi__katman--arka" data-derinlik="6" data-kaydirma="0"><img src="../assets/img/kapak/1-arka.jpg" alt="" loading="lazy"></div>
+    <div class="alt-bilgi__katman alt-bilgi__katman--arka" data-derinlik="6" data-kaydirma="0"><img src="../assets/img/kapak/1-arka.jpg" alt="" loading="lazy" decoding="async"></div>
     <div class="alt-bilgi__karartma"></div>
     <div class="isiklar" data-adet="22" data-renk="#F3E38A" data-boyut="4" data-parlaklik="0.9" data-ust="5" data-alt="75" data-tohum="11"></div>
-    <div class="alt-bilgi__katman" data-derinlik="16" data-kaydirma="0"><img src="../assets/img/kapak/5-on-sol.webp" alt="" loading="lazy"></div>
-    <div class="alt-bilgi__katman" data-derinlik="16" data-kaydirma="0"><img src="../assets/img/kapak/6-on-sag.webp" alt="" loading="lazy"></div>
+    <div class="alt-bilgi__katman" data-derinlik="16" data-kaydirma="0"><img src="../assets/img/kapak/5-on-sol.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="alt-bilgi__katman" data-derinlik="16" data-kaydirma="0"><img src="../assets/img/kapak/6-on-sag.webp" alt="" loading="lazy" decoding="async"></div>
   </div>
   <div class="alt-bilgi__icerik">
     <div class="alt-bilgi__kimlik">

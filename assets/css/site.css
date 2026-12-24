@@ -434,7 +434,6 @@ body[data-sayfa="caravania"] .menu {
   background: #fff;
   display: grid;
   place-items: center;
-  clip-path: inset(0% 0 0 0);
 }
 
 .acilis__yazi {
@@ -507,8 +506,15 @@ body[data-sayfa="caravania"] .menu {
 .katman {
   position: absolute;
   inset: 0;
-  will-change: transform;
   pointer-events: none;
+}
+
+.katman[data-derinlik] {
+  will-change: transform;
+}
+
+.uzakta .katman[data-derinlik] {
+  will-change: auto;
 }
 
 .katman__resim {
@@ -576,10 +582,6 @@ body[data-sayfa="caravania"] .menu {
   line-height: 1.4;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.kapak__baslik {
-  will-change: transform;
 }
 
 .kapak__baslik a {
@@ -1876,6 +1878,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     padding-top: 35px; /* eskiden 100px: üstteki boşluk %65 kısaldı */
     background: #000;
   }
+  .alt-bilgi__sahne,
   .alt-bilgi__katman,
   .alt-bilgi__karartma {
     display: none;
@@ -2015,34 +2018,25 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     visibility: visible;
     transition: none;
   }
-  /* Bulanıklık menü düğmesinin olduğu sağ üst köşeden sol alt köşeye yayılır */
+  /* Bulanıklık yumuşak saydamlık ve hafif konum geçişiyle açılır (GPU katmanında) */
   .tam-menu__bulanik {
     position: absolute;
     inset: -70px; /* bulanıklık ekranın kenarında kesilmesin */
     background: rgba(0, 0, 0, 0.72);
     -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(22px);
-    /* --p (0'dan 1'e) site.js'te değişir: ön çizgi sağ üst köşeden sol alt köşeye ilerler */
-    --p: 0;
-    /* 225deg: sağ üstten sol alta, tam 45 derece çapraz */
-    -webkit-mask-image: linear-gradient(225deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
-    mask-image: linear-gradient(225deg, #000 calc(var(--p) * 120% - 20%), transparent calc(var(--p) * 120%));
-  }
-  .hafif-menu .tam-menu__bulanik {
-    -webkit-mask-image: none;
-    mask-image: none;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transform: translate3d(4%, -4%, 0) scale(1.04);
+    transition:
+      opacity 0.35s ease,
+      transform 0.45s var(--yumusak);
   }
-  .hafif-menu .tam-menu.acik .tam-menu__bulanik {
+  .tam-menu.acik .tam-menu__bulanik {
     opacity: 1;
-    transition: opacity 0.45s ease;
-  }
-  .hafif-menu .tam-menu__baglanti,
-  .hafif-menu .tam-menu__alt {
-    filter: none !important;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 0.45s ease,
+      transform 0.55s var(--yumusak);
   }
   body[data-sayfa="ana"] .tam-menu__bulanik {
     background: rgba(4, 16, 18, 0.45);
@@ -2088,19 +2082,18 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   .tam-menu__baglanti,
   .tam-menu__alt {
     opacity: 0;
-    filter: blur(16px);
     transform: translate(-46px, -24px);
     transition:
       opacity 0.25s ease-in,
-      filter 0.25s ease-in,
       transform 0.25s ease-in;
   }
   .tam-menu.acik .tam-menu__baglanti,
   .tam-menu.acik .tam-menu__alt {
     opacity: 1;
-    filter: blur(0);
     transform: none;
-    transition: all 0.7s var(--yumusak);
+    transition:
+      opacity 0.7s var(--yumusak),
+      transform 0.7s var(--yumusak);
     transition-delay: calc(0.2s + var(--sira, 0) * 0.075s);
   }
   .tam-menu__baglanti[aria-current="page"] {

@@ -244,14 +244,18 @@
     } else if (asil.has(n) && ingilizcesi(asil.get(n)) !== su) asil.delete(n); // yazı sonradan değişmiş
   }
 
-  function uygula(kok, dil) {
-    if (gozcu) gozcu.disconnect();
+  function uygulaIc(kok, dil) {
     if (kok.nodeType === 3) yaziyaUygula(kok, dil);
     else if (kok.nodeType === 1) {
       const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
       let n;
       while ((n = w.nextNode())) yaziyaUygula(n, dil);
     }
+  }
+
+  function uygula(kok, dil) {
+    if (gozcu) gozcu.disconnect();
+    uygulaIc(kok, dil);
     document.documentElement.lang = dil;
     izle();
   }
@@ -261,10 +265,19 @@
     if (!gozcu)
       gozcu = new MutationObserver((kayitlar) => {
         if (aktif !== "en") return;
+        gozcu.disconnect();
         for (const k of kayitlar) {
-          if (k.type === "characterData") uygula(k.target, "en");
-          else k.addedNodes.forEach((n) => uygula(n, "en"));
+          if (k.type === "characterData") uygulaIc(k.target, "en");
+          else
+            for (const n of k.addedNodes) {
+              if (n.nodeType === 1) {
+                const tag = n.tagName;
+                if (tag === "IMG" || tag === "SVG" || tag === "CANVAS" || n.classList.contains("ates-bocegi") || n.classList.contains("isik")) continue;
+              }
+              uygulaIc(n, "en");
+            }
         }
+        izle();
       });
     gozcu.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
