@@ -81,6 +81,12 @@
     };
     const kayitli = depo && depo.oku("ftb-duzen", true);
     if (kayitli === "tekli" || kayitli === "ikili") sec(kayitli);
+    // Alt bilgi görününce seçici çekilir
+    const duzen = document.querySelector(".duzen");
+    const alt = document.querySelector(".alt-bilgi");
+    if (duzen && alt && "IntersectionObserver" in window) {
+      new IntersectionObserver((k) => duzen.classList.toggle("gizli", k[0].isIntersecting), { threshold: 0.05 }).observe(alt);
+    }
     dugmeler.forEach((d) =>
       d.addEventListener("click", () => {
         sec(d.dataset.duzen);
