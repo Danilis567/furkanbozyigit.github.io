@@ -1850,7 +1850,7 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     padding: 120px 40px;
   }
   .alt-bilgi {
-    padding-top: 100px;
+    padding-top: 35px; /* eskiden 100px: üstteki boşluk %65 kısaldı */
     background: #000;
   }
   .alt-bilgi__katman,
@@ -1999,19 +1999,13 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     background: rgba(0, 0, 0, 0.72);
     -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(22px);
-    -webkit-mask: linear-gradient(135deg, #000 38%, transparent 62%) 100% 100% / 300% 300% no-repeat;
-    mask: linear-gradient(135deg, #000 38%, transparent 62%) 100% 100% / 300% 300% no-repeat;
-    transition:
-      -webkit-mask-position 0.6s cubic-bezier(0.4, 0, 0.3, 1),
-      mask-position 0.6s cubic-bezier(0.4, 0, 0.3, 1);
+    /* --p (0'dan 1'e) site.js'te değişir: ön çizgi sol üst köşeden sağ alt köşeye ilerler */
+    --p: 0;
+    -webkit-mask-image: linear-gradient(to bottom right, #000 calc(var(--p) * 150% - 50%), transparent calc(var(--p) * 150%));
+    mask-image: linear-gradient(to bottom right, #000 calc(var(--p) * 150% - 50%), transparent calc(var(--p) * 150%));
   }
   body[data-sayfa="ana"] .tam-menu__bulanik {
     background: rgba(4, 16, 18, 0.45);
-  }
-  .tam-menu.acik .tam-menu__bulanik {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-    transition-duration: 0.95s;
   }
   .tam-menu__liste {
     position: absolute;
@@ -2086,6 +2080,39 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   }
   .tam-menu__alt {
     --sira: 5;
+  }
+}
+
+/* ---------- Telefon: "Ben Furkan." bölümü ---------- */
+
+@media (max-width: 809px) {
+  .sanatci {
+    display: block;
+    min-height: 0;
+    padding: 96px 22px 64px;
+  }
+  .sanatci__cizgi {
+    height: 380px;
+    opacity: 0.4;
+    -webkit-mask: linear-gradient(#000 30%, transparent);
+    mask: linear-gradient(#000 30%, transparent);
+  }
+  .sanatci .kap {
+    gap: 30px;
+  }
+  .sanatci__portre {
+    order: -1;
+    align-self: center;
+    width: 56vw;
+    height: 56vw;
+  }
+  .sanatci__metin {
+    width: auto;
+    gap: 20px;
+  }
+  .sanatci__metin h2 {
+    align-self: center;
+    text-align: center;
   }
 }
 

@@ -323,8 +323,27 @@
   const tamMenu = document.getElementById("tam-menu");
   const menuDugmesi = document.querySelector(".menu__ac");
   if (tamMenu && menuDugmesi) {
+    // Bulanıklık sol üstten sağ alta yayılarak açılır, kapanırken geri çekilir
+    const bulanik = tamMenu.querySelector(".tam-menu__bulanik");
+    let ilerleme = 0;
+    let kare = 0;
+    const bulaniklastir = (hedef) => {
+      cancelAnimationFrame(kare);
+      const bas = ilerleme;
+      const t0 = performance.now();
+      const sure = azHareket ? 1 : hedef ? 950 : 520;
+      const adim = (simdi) => {
+        const k = Math.min(1, (simdi - t0) / sure);
+        const e = hedef ? 1 - Math.pow(1 - k, 3) : k * k * (3 - 2 * k);
+        ilerleme = bas + (hedef - bas) * e;
+        bulanik.style.setProperty("--p", ilerleme.toFixed(4));
+        if (k < 1) kare = requestAnimationFrame(adim);
+      };
+      kare = requestAnimationFrame(adim);
+    };
     const menuyuAyarla = (acik) => {
       if (acik === menu.classList.contains("acik")) return;
+      bulaniklastir(acik ? 1 : 0);
       menu.classList.toggle("acik", acik);
       tamMenu.classList.toggle("acik", acik);
       tamMenu.inert = !acik;
