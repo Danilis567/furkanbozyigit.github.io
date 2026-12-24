@@ -22,15 +22,15 @@ const EPOSTA = "mailto:furkanbozyigitt@hotmail.com";
 // ust: kapağın üst kenarının rengi; telefonda saat ve pil satırı bu renge boyanır
 const ESERLER = [
   {
-    baslik: "Mikatia Castle",
+    baslik: "Suncrest Castle",
     slug: "mikatia-castle",
     odak: 54,
     ust: "#727272",
     kategori: "Çevre",
-    alt: "Mikatia Castle – vadide bir kale",
+    alt: "Suncrest Castle – vadide bir kale",
     yakin: ["kale yakın plan", "kalenin solundaki ağaçlar", "koyunlar"],
     katman: ["arka plan, sis ve kale", "uzak tepeler", "toprak ve ot dokusu", "ağaçlar, çalılar ve koyunlar"],
-    surgu: { once: "once.jpg", sonra: "sonra.jpg", onceAlt: "büyütülmemiş ilk hali", sol: "Büyütülmemiş", sag: "Büyütülmüş" },
+    surgu: { once: "once.jpg", sonra: "sonra.jpg", onceAlt: "shader'sız ilk hali", sol: "Non Shader", sag: "With Shader" },
   },
   {
     baslik: "Asheswatch",
