@@ -423,8 +423,23 @@
       },
       { passive: true }
     );
+  // Katmanların bulunduğu bölüm ekranda değilken hesap da animasyon da durur
+  const gorunen = new Set();
+  const gorununce = [];
   if (katmanlar.length) {
+    const goz = new IntersectionObserver(
+      (g) => {
+        for (const o of g) {
+          gorunen[o.isIntersecting ? "add" : "delete"](o.target);
+          o.target.classList.toggle("uzakta", !o.isIntersecting);
+        }
+        gorununce.forEach((f) => f());
+      },
+      {}
+    );
+    new Set(katmanlar.map((k) => k.el.parentElement)).forEach((b) => goz.observe(b));
     let once = performance.now();
+    let istek = 0;
     const SERT = 50,
       SONUM = 18,
       KUTLE = 0.6;
@@ -447,17 +462,24 @@
         }
         // Aşağı kaydırdıkça öndeki katmanlar daha hızlı yukarı kayar, arkadakiler geride kalır
         const ky = k.kaydirma ? (s * (k.d - 60)) / 450 : 0;
-        k.el.style.transform = "translate3d(" + k.x.toFixed(2) + "px," + (k.y - ky).toFixed(2) + "px,0)";
-        if (k.solma) k.el.style.opacity = Math.max(0, 1 - y / (0.55 * innerHeight)).toFixed(3);
+        const yer = "translate3d(" + k.x.toFixed(2) + "px," + (k.y - ky).toFixed(2) + "px,0)";
+        if (yer !== k.yer) k.el.style.transform = k.yer = yer;
+        if (!k.solma) continue;
+        const solma = Math.max(0, 1 - y / (0.55 * innerHeight)).toFixed(3);
+        if (solma !== k.opak) k.el.style.opacity = k.opak = solma;
       }
-      requestAnimationFrame(kare);
+      istek = gorunen.size ? requestAnimationFrame(kare) : 0;
     };
-    requestAnimationFrame(kare);
+    gorununce.push(() => {
+      if (istek || !gorunen.size) return;
+      once = performance.now();
+      istek = requestAnimationFrame(kare);
+    });
   }
 
   /* ---------- Telefonda parallax: telefonu eğince katmanlar kayar ---------- */
 
-  // iPhone hareket sensörü için izin ister ve bunu ancak bir dokunuşta sorar: kapaktaki "Derinlik için dokun" düğmesi bunun için.
+  // Telefonu eğme, kapaktaki "Derinlik için dokun" düğmesine basılınca başlar. iPhone ayrıca kendi iznini ister ve bunu ancak bir dokunuşta sorar.
   // İzin verilmezse katmanlar yalnızca kaydırdıkça hareket eder.
   if (document.querySelector(".kapak") && !azHareket && window.DeviceOrientationEvent && matchMedia("(pointer: coarse)").matches) {
     const EN_COK = 18; // bu kadar derece eğince katmanlar en uca gelir
@@ -489,31 +511,32 @@
       addEventListener("deviceorientation", egildi);
     };
     const izinIste = DeviceOrientationEvent.requestPermission;
-    dinle(); // Android'de çoğu zaman izin gerekmez, bu yeterli
-    if (typeof izinIste === "function") {
-      const sor = () => izinIste.call(DeviceOrientationEvent);
-      const dugme = document.querySelector(".kapak__derinlik");
-      // Bu sekmede daha önce cevap verildiyse iPhone sormadan yanıtlar, verilmediyse hata döner ve düğme çıkar
-      sor().then(
-        (c) => c === "granted" && dinle(),
-        async () => {
-          if (!dugme || depo.oku("ftb-derinlik")) return;
-          await bekle(600);
-          if (egimVar) return; // izinsiz de çalışıyor, düğmeye gerek yok
-          dugme.hidden = false;
-          dugme.addEventListener("click", () => {
-            sor()
-              .then((c) => c === "granted" && dinle())
-              .catch(() => {})
-              .then(() => {
-                depo.yaz("ftb-derinlik", "1");
-                dugme.classList.add("gitti");
-                setTimeout(() => (dugme.hidden = true), 400);
-              });
+    const dugme = document.querySelector(".kapak__derinlik");
+    // Android'de tarayıcı ya hiç izin istemez ya da sormadan "granted" döner; ikisinde de önce düğmeye dokunulmasını bekleriz
+    const sor = () => (typeof izinIste === "function" ? izinIste.call(DeviceOrientationEvent) : Promise.resolve("granted"));
+    const dugmeyiGoster = async () => {
+      if (!dugme || depo.oku("ftb-derinlik")) return;
+      await bekle(600);
+      dugme.hidden = false;
+      dugme.addEventListener("click", () => {
+        sor()
+          .then((c) => {
+            if (c === "denied") return; // bazı Android sürümleri "prompt" döner, sensör yine çalışabilir
+            dinle();
+            depo.yaz("ftb-derinlik-onay", "1", true);
+          })
+          .catch(() => {})
+          .then(() => {
+            depo.yaz("ftb-derinlik", "1");
+            dugme.classList.add("gitti");
+            setTimeout(() => (dugme.hidden = true), 400);
           });
-        }
-      );
-    }
+      });
+    };
+    // Daha önce onaylandıysa Android'de doğrudan başlar; iPhone yeni sekmede dokunuş ister, o zaman düğme yine çıkar.
+    // Düğme yalnızca telefon görünümünde var; Android tablette eğme doğrudan çalışır.
+    if (depo.oku("ftb-derinlik-onay", true) || !telefon.matches) sor().then((c) => c !== "denied" && dinle(), dugmeyiGoster);
+    else dugmeyiGoster();
   }
 
   /* ---------- Işık topları ---------- */
@@ -544,11 +567,21 @@
       if (azHareket) continue;
 
       const ortak = { iterations: Infinity, delay: gecikme * 1000 };
-      dis.animate(adimlar("transform", [0, dx, -0.6 * dx, 0].map((v) => `translateX(${v}px)`)), { ...ortak, duration: sure * 1000 });
-      ic.animate(adimlar("transform", [0, dy, -0.8 * dy, 0].map((v) => `translateY(${v}px)`)), { ...ortak, duration: sure * 1200 });
+      const canli = []; // üç hareket de aynı öğede: her ışık topu tek katman
+      canli.push(dis.animate(adimlar("transform", [0, dx, -0.6 * dx, 0].map((v) => `translateX(${v}px)`)), { ...ortak, duration: sure * 1000 }));
+      canli.push(dis.animate(adimlar("translate", [0, dy, -0.8 * dy, 0].map((v) => `0px ${v}px`)), { ...ortak, duration: sure * 1200 }));
       // yanıp sönme, sonra yanmanın 0.4'ü kadar bekleme
       const parlama = adimlar("opacity", [0.3, tepe, 0.35, tepe, 0.3]).map((k, n) => ({ ...k, offset: (n * 0.25) / 1.4 }));
-      dis.animate([...parlama, { opacity: 0.3, offset: 1 }], { ...ortak, duration: yanma * 1400 });
+      canli.push(dis.animate([...parlama, { opacity: 0.3, offset: 1 }], { ...ortak, duration: yanma * 1400 }));
+      const bolum = kap.closest("[data-derinlik]") && kap.closest("[data-derinlik]").parentElement;
+      if (bolum) {
+        let uzak = false;
+        gorununce.push(() => {
+          if (uzak === !gorunen.has(bolum)) return;
+          uzak = !uzak;
+          canli.forEach((a) => (uzak ? a.pause() : a.play()));
+        });
+      }
     }
   }
 

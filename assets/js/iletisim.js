@@ -37,7 +37,8 @@
       const p = Math.max(-1, Math.min(1, scrollY / innerHeight));
       resimler.forEach((n, i) => {
         const l = KATMANLAR[i];
-        n.style.transform = `translate3d(${-x * l.fare}px, ${-y * l.fare * 0.5 - p * l.kaydir}px, 0) scale(1.1)`;
+        const yer = `translate3d(${(-x * l.fare).toFixed(2)}px, ${(-y * l.fare * 0.5 - p * l.kaydir).toFixed(2)}px, 0) scale(1.1)`;
+        if (yer !== l.yer) n.style.transform = l.yer = yer;
       });
       requestAnimationFrame(don);
     };

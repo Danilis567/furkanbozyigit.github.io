@@ -1683,7 +1683,7 @@ body[data-sayfa="hakkimda"] {
 
 /* Gökyüzü, kale ve sis birlikte biraz aşağı oturur (aralarındaki hizayı bozmasın diye üçü beraber), yol yerinde kalır.
    Gökyüzünün üstünde açılan boşluk gökyüzünün üst satırının renkleriyle dolar. */
-.sahne img:nth-child(-n + 3) {
+.sahne .sahne__uzak {
   translate: 0 var(--kale-kayma, 11vh);
 }
 
@@ -2273,6 +2273,51 @@ body,
     width: 20px;
     height: 20px;
   }
+}
+
+/* Dik telefonda kapak resimlerinin boş yerleri kesilmiş kopyaları iner; her biri asıl resimdeki yerine konur.
+   Böylece telefon ekrandan büyük boş katmanlar tutmaz. Koşul sayfalari-olustur.mjs içindeki TELEFON ile aynı olmalı. */
+@media (max-width: 809px) {
+  .kapak {
+    background: #22363a; /* telefon resimleri yetiştiremezse beyaz parlamasın */
+  }
+}
+
+@media (max-width: 809px) and (max-aspect-ratio: 5/7) {
+  .kapak .katman__resim {
+    --oran: calc((var(--boy) + 180px) / 1130);
+    inset: auto;
+    left: calc(50% + (var(--kx) - 800) * var(--oran));
+    top: calc(var(--ky) * var(--oran) - 90px);
+    width: calc(var(--kg) * var(--oran));
+    height: calc(var(--kb) * var(--oran));
+    object-fit: fill;
+    -webkit-mask: none;
+    mask: none;
+  }
+  .kapak .geyik-kafa .katman__resim {
+    top: calc(var(--ky) * var(--oran));
+  }
+  /* Boş kutular katmanı büyütmesin, yalnızca içlerindeki parça çizilsin */
+  .kapak .katman,
+  .kapak .geyik-kafa {
+    visibility: hidden;
+  }
+  .kapak .katman__resim,
+  .kapak .isik,
+  .kapak__yazi {
+    visibility: visible;
+  }
+  .kapak__sis,
+  .sahne__bos {
+    display: none;
+  }
+}
+
+/* Kapak ekranda değilken geyikler ve ipucu durur */
+.kapak.uzakta *,
+.kapak.uzakta {
+  animation-play-state: paused !important;
 }
 
 /* Yan tutulan telefon */

@@ -185,6 +185,21 @@ function tamMenu(kok, aktif, ana) {
 const isiklar = (adet, boyut, parlaklik, ust, alt, tohum) =>
   `<div class="isiklar" data-adet="${adet}" data-renk="#F3E38A" data-boyut="${boyut}" data-parlaklik="${parlaklik}" data-ust="${ust}" data-alt="${alt}" data-tohum="${tohum}"></div>`;
 
+// Dik tutulan telefon: bu koşulda resimlerin yalnızca ekranda görünen kısmı iner (site.css'teki aynı koşulla birlikte değişmeli)
+const TELEFON = "(max-width: 809px) and (max-aspect-ratio: 5/7)";
+
+// Kapak resimlerinin telefon kopyaları: 1600×1130'luk asıl resmin içinde boş yerleri kesilmiş parçanın yeri [x, y, en, boy]
+const KAPAK_TELEFON = {
+  "1-arka.jpg": [400, 0, 800, 1130], // sis de bu resmin içinde
+  "3-kiyi.webp": [400, 0, 800, 1130],
+  "4-geyik-govde.webp": [517, 595, 486, 343],
+  "4a-anne-bas.webp": [838, 552, 224, 287],
+  "4b-yavru-bas.webp": [670, 783, 78, 73],
+  "4c-anne-goz.webp": [918, 729, 32, 72],
+  "5-on-sol.webp": [400, 0, 511, 1130],
+  "6-on-sag.webp": [805, 621, 395, 509],
+};
+
 function altBilgi(kok, aktif) {
   // "Bana ulaş" sayfasında alt bilgi sahnenin devamıdır, ana sayfada düz renktir; ikisinde de orman katmanları olmaz
   const katman = (ad, derinlik, ek = "") =>
@@ -378,7 +393,10 @@ sayfa({
   baslik: `${ISIM} · 2D Game Art & Illustration`,
   aciklama: `2D oyun sanatçısı ve konsept artist ${ISIM}’in portfolyosu: ortamlar, karakterler ve geliştirilen oyunlar Mikatia ile Caravania.`,
   govde: (kok) => {
-    const resim = (ad, ek = "") => `<img class="katman__resim${ek}" src="${kok}assets/img/kapak/${ad}" alt="" decoding="async">`;
+    const resim = (ad, ek = "") => {
+      const [x, y, en, boy] = KAPAK_TELEFON[ad];
+      return `<picture><source media="${TELEFON}" srcset="${kok}assets/img/kapak/${ad.replace(".", "-telefon.")}"><img class="katman__resim${ek}" style="--kx:${x};--ky:${y};--kg:${en};--kb:${boy}" src="${kok}assets/img/kapak/${ad}" alt="" decoding="async"></picture>`;
+    };
     return `<header class="kapak" id="ana-sayfa">
   <div class="katman" data-derinlik="24">${resim("1-arka.jpg")}</div>
   <div class="katman kapak__sis"></div>
@@ -409,7 +427,7 @@ sayfa({
       <p class="y-govde" data-yazi="satir">2D oyun sanatçısı ve konsept artistim. Grafik tasarım okurken oyunlara çizmeye başladım. Şu an iki bağımsız oyunun görsel dünyasını kuruyorum: elle boyanan bir macera olan Mikatia ve piksel bir ticaret oyunu olan Caravania.</p>
       ${buton(`${kok}hakkimda/index.html`, "Bana ulaş")}
     </div>
-    <img class="sanatci__portre" src="${kok}assets/img/ana/portre.png" width="480" height="480" alt="${ISIM} otoportresi" data-suzul="14,1.2">
+    <img class="sanatci__portre" src="${kok}assets/img/ana/portre.png" srcset="${kok}assets/img/ana/portre-720.png 720w, ${kok}assets/img/ana/portre.png 1348w" sizes="(max-width: 809px) 200px, 1348px" width="480" height="480" alt="${ISIM} otoportresi" data-suzul="14,1.2">
   </div>
 </section>`;
   },
@@ -634,7 +652,15 @@ sayfa({
   aciklama: `${ISIM} ile ArtStation ya da e-posta üzerinden iletişim.`,
   govde: (kok) => `<div class="iletisim" id="hakkimda-sayfa">
   <div class="sahne" aria-hidden="true">
-    ${[1, 2, 3, 4].map((i) => `<img src="${kok}assets/img/eserler/asheswatch/katman-${i}.${i === 1 ? "jpg" : "webp"}" alt="" draggable="false">`).join("\n    ")}
+    ${[1, 2, 3, 4]
+      .map((i) => {
+        // Dik telefonda gökyüzü, kale ve sis tek resimdir (zaten birlikte kayarlar): 1 numara üçünü taşır, 2 ve 3 boş kalır
+        const klasor = `${kok}assets/img/eserler/asheswatch/`;
+        const tel = i === 1 ? klasor + "sahne-arka-telefon.jpg" : i === 4 ? klasor + "sahne-on-telefon.webp" : "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+        const sinif = i === 4 ? "" : i === 1 ? ' class="sahne__uzak"' : ' class="sahne__uzak sahne__bos"';
+        return `<picture><source media="${TELEFON}" srcset="${tel}"><img${sinif} src="${klasor}katman-${i}.${i === 1 ? "jpg" : "webp"}" alt="" draggable="false"></picture>`;
+      })
+      .join("\n    ")}
   </div>
   <section class="iletisim__bolum">
     <div class="kap">
