@@ -1,6 +1,7 @@
 /* Telefonda tam ekran görsel: dokunulan resim bulunduğu yerden büyür. İki parmakla yakınlaşır, çift dokunuşla
    yakınlaşıp uzaklaşır, tek parmakla gezilir, aşağı ya da yukarı çekince kapanır. Kullanım: FTB.tamEkran(img)
-   FTB.ikiParmak(kutu, img): sayfadaki resim, üstünde iki parmak açılınca aynı hareketle tam ekrana geçer */
+   FTB.ikiParmak(kutu, img): sayfadaki resim, üstünde iki parmak açılınca aynı hareketle tam ekrana geçer
+   Açılınca ve kapanmaya başlayınca kaynak resimde "onizleme" olayı doğar: detail = { perde, sahne } ya da null */
 
 (function () {
   "use strict";
@@ -10,13 +11,15 @@
   const EN_COK = 5; // en fazla yakınlaşma
   const SURE = FTB.azHareket ? 1 : 460;
   const EGRI = "cubic-bezier(0.22, 1, 0.36, 1)";
-  let acik = false;
+  const acik = new Set(); // şu an tam ekranda olan resimler
+  // Üst üste açılan pencerelerden Escape yalnızca en üsttekini kapatır
+  FTB.enUstte = (perde) => [...document.querySelectorAll(".tam-ekran, .yigin")].pop() === perde;
 
   FTB.telefon = telefon;
   // parmakla: resim olduğu yerde ve boyda başlar, hareketi ikiParmak sürdürür (geri verilen nesneyle)
   FTB.tamEkran = function (kaynak, parmakla) {
-    if (acik || !kaynak.naturalWidth) return;
-    acik = true;
+    if (acik.has(kaynak) || !kaynak.naturalWidth) return;
+    acik.add(kaynak);
     const perde = document.createElement("div");
     perde.className = "tam-ekran";
     perde.setAttribute("role", "dialog");
@@ -24,10 +27,13 @@
     perde.setAttribute("aria-label", kaynak.alt);
     const zemin = document.createElement("div");
     zemin.className = "tam-ekran__zemin";
-    const resim = document.createElement("img");
-    resim.src = kaynak.currentSrc || kaynak.src;
-    resim.alt = kaynak.alt;
-    resim.draggable = false;
+    const resim = document.createElement("div"); // resimle birlikte üstündeki renk vurgusunu da taşır
+    resim.className = "tam-ekran__sahne";
+    const img = document.createElement("img");
+    img.src = kaynak.currentSrc || kaynak.src;
+    img.alt = kaynak.alt;
+    img.draggable = false;
+    resim.appendChild(img);
     const kapatma = document.createElement("button");
     kapatma.type = "button";
     kapatma.className = "kapat-dugmesi";
@@ -101,11 +107,13 @@
     kaynak.style.visibility = "hidden";
     perde.tabIndex = -1;
     perde.focus({ preventScroll: true });
+    kaynak.dispatchEvent(new CustomEvent("onizleme", { detail: { perde, sahne: resim } }));
 
     let kapaniyor = false;
     const kapat = () => {
       if (kapaniyor) return;
       kapaniyor = true;
+      kaynak.dispatchEvent(new CustomEvent("onizleme", { detail: null }));
       const secenek = { duration: SURE * 0.85, easing: EGRI, fill: "forwards" };
       zemin.animate([{ opacity: getComputedStyle(zemin).opacity }, { opacity: 0 }], secenek);
       kapatma.style.visibility = "hidden";
@@ -115,11 +123,11 @@
         removeEventListener("keydown", tus);
         removeEventListener("resize", boyut);
         perde.remove();
-        acik = false;
+        acik.delete(kaynak);
       };
     };
     const tus = (e) => {
-      if (e.key === "Escape") kapat();
+      if (e.key === "Escape" && FTB.enUstte(perde)) kapat();
     };
     const boyut = () => {
       olc();
@@ -154,7 +162,7 @@
       return { ara: Math.hypot(a.x - b.x, a.y - b.y) || 1, orta: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
     };
     perde.addEventListener("pointerdown", (e) => {
-      if (kapaniyor || e.target.closest("button")) return;
+      if (kapaniyor || e.target.closest("button, .palet")) return;
       perde.setPointerCapture(e.pointerId);
       parmaklar.set(e.pointerId, yer(e));
       if (parmaklar.size === 1) bas = { ...yer(e), zaman: performance.now(), gezdi: false };
@@ -206,7 +214,8 @@
     return { kistir, bitir: yerlesSon };
   };
 
-  FTB.ikiParmak = function (kutu, img) {
+  // olur: verilirse, yalnızca o doğruyken çalışır
+  FTB.ikiParmak = function (kutu, img, olur) {
     let pencere = null,
       son = null;
     const olcu = (t) => ({
@@ -217,7 +226,7 @@
     kutu.addEventListener(
       "touchstart",
       (e) => {
-        if (!telefon.matches || e.touches.length !== 2 || e.target.closest("button")) return;
+        if (!telefon.matches || e.touches.length !== 2 || (olur ? !olur() : e.target.closest("button"))) return;
         if (e.cancelable) e.preventDefault();
         son = olcu(e.touches);
         pencere = pencere || FTB.tamEkran(img, true);

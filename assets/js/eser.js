@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const { azHareket, karartmaAc, karartmaKapat, perdeAcilisi, fareYeri, telefon, tamEkran, ikiParmak, CARPI } = window.FTB;
+  const { azHareket, karartmaAc, karartmaKapat, perdeAcilisi, fareYeri, telefon, tamEkran, ikiParmak, enUstte, CARPI } = window.FTB;
   const YUMUSAK = "cubic-bezier(0.22, 1, 0.36, 1)";
   const EGRI = "cubic-bezier(0.65, 0, 0.2, 1)";
   const anaKutu = document.getElementById("ana-gorsel");
@@ -58,7 +58,7 @@
       imlec();
     });
     kutu.addEventListener("click", (e) => {
-      if (telefon.matches) return karart ? undefined : tamEkran(img); // kapak yalnızca iki parmakla büyür
+      if (telefon.matches) return void tamEkran(img);
       if (kutu.dataset.katmanAcik) return;
       kademe = (kademe + 1) % kademeler.length;
       uygula(e);
@@ -356,6 +356,7 @@
       const im = el("img", {}, d);
       im.src = p.querySelector("img").src;
       im.alt = "";
+      ikiParmak(d, im, () => d.classList.contains("one")); // öne gelen katman da yakından incelenir
       return d;
     });
     const yazi = el("div", {}, perde);
@@ -423,7 +424,7 @@
       }, sure * 0.75 + 400);
     };
     const tus = (e) => {
-      if (e.key === "Escape") kapat();
+      if (e.key === "Escape" && enUstte(perde)) kapat();
     };
     addEventListener("keydown", tus);
     addEventListener("resize", diz);
@@ -736,7 +737,8 @@
       secili = -1,
       katman = null,
       karartma = null,
-      izleyici = null;
+      izleyici = null,
+      yuzey = anaKutu; // vurgunun çizildiği yer: kapak ya da telefondaki önizleme
     const sonmus = () =>
       [...sira.children].forEach((s) => {
         s.classList.remove("secili");
@@ -777,7 +779,7 @@
 
     const ikiKareSonra = (f) => requestAnimationFrame(() => requestAnimationFrame(f));
 
-    async function parlat(i) {
+    async function parlat(i, hemen) {
       if (secili === i) return kapat();
       const oncekiVar = secili !== -1;
       secili = i;
@@ -807,8 +809,9 @@
         // geri kalan: soluk ve karanlık
         karartma = document.createElement("div");
         karartma.className = "palet__karartma";
-        anaKutu.appendChild(karartma);
-        ikiKareSonra(() => karartma && (karartma.style.opacity = "1"));
+        yuzey.appendChild(karartma);
+        if (hemen) karartma.style.opacity = "1";
+        else ikiKareSonra(() => karartma && (karartma.style.opacity = "1"));
       }
       Object.assign(kc.style, {
         position: "absolute",
@@ -819,11 +822,11 @@
         objectPosition: getComputedStyle(anaImg).objectPosition,
         pointerEvents: "none",
         zIndex: "3",
-        opacity: "0",
-        clipPath: `circle(${oncekiVar ? 150 : 0}% at ${kose})`,
+        opacity: hemen ? "1" : "0",
+        clipPath: `circle(${oncekiVar || hemen ? 150 : 0}% at ${kose})`,
         transition: `opacity 0.5s ease, clip-path 1.3s ${EGRI}`,
       });
-      anaKutu.appendChild(kc);
+      yuzey.appendChild(kc);
       katman = kc;
       // ana görselin kayma/yakınlaşma hareketini takip eder
       const izle = () => {
@@ -858,6 +861,22 @@
       s.appendChild(t);
       s.addEventListener("click", () => parlat(i));
       sira.appendChild(s);
+    });
+
+    // Telefonda önizleme: renk ve katman düğmeleri tam ekrana taşınır, seçili renk orada da sürer; kapanınca geri döner
+    anaImg.addEventListener("onizleme", ({ detail }) => {
+      const i = secili;
+      if (izleyici) izleyici.disconnect();
+      if (detail) [katman, karartma].forEach((n) => n && n.remove());
+      katman = karartma = null;
+      secili = -1;
+      yuzey = detail ? detail.sahne : anaKutu;
+      const yer = detail ? detail.perde : anaKutu;
+      yer.classList.toggle("tam-ekran--eser", !!detail);
+      const katmanlar = document.querySelector(".katman-ikonu");
+      if (katmanlar) yer.appendChild(katmanlar);
+      yer.appendChild(kutu);
+      if (i !== -1) parlat(i, true);
     });
 
     const goster = () => setTimeout(() => kutu.classList.add("geldi"), 900);

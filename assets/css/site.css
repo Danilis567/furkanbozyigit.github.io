@@ -2356,11 +2356,25 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   background: #0b0e10;
 }
 
-.tam-ekran img {
+.tam-ekran__sahne {
   position: absolute;
-  max-width: none;
+  overflow: hidden;
   pointer-events: none;
-  -webkit-touch-callout: none;
+}
+
+.tam-ekran__sahne img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Eser önizlemesi: altta katman ve renk düğmeleri durduğu için kapatma sağ üstte */
+.tam-ekran--eser .kapat-dugmesi {
+  left: auto;
+  right: 16px;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  margin: 0;
 }
 
 .yigin {
@@ -2458,6 +2472,13 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
   .eski > div {
     touch-action: pan-y;
   }
+  /* iPhone'un basılı tutunca açılan kendi resim menüsü çıkmasın */
+  .eser img,
+  .yigin img {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
   .ana-gorsel > img {
     object-position: var(--odak, 50%) 50%;
   }
@@ -2537,7 +2558,8 @@ body[data-sayfa="hakkimda"] .alt-bilgi {
     bottom: calc(34px + env(safe-area-inset-bottom, 0px));
     margin: 0;
   }
-  .ana-gorsel:has(.katman-ikonu) .palet {
+  .ana-gorsel:has(.katman-ikonu) .palet,
+  .tam-ekran:has(.katman-ikonu) .palet {
     left: 76px;
   }
   .palet__sira {
